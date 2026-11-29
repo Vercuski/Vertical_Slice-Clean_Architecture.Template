@@ -140,7 +140,13 @@ dotnet test
 
 The database tests start a throwaway server for the solution's engine in Docker. Without Docker, set
 `TEST_DATABASE_CONNECTION` to the connection string of an **empty, disposable** database and the tests use
-it instead; with neither, the database tests are reported as skipped, not failed.
+it instead; with neither, the database tests are reported as skipped, not failed. With EF Core, the contexts,
+entity mappings and slice handlers are also unit-tested against an in-memory SQLite database, which needs no Docker.
+
+Every run, from `dotnet test` or the Visual Studio Test Explorer, collects code coverage with coverlet
+(`coverage.runsettings` in the test project). Reports are written as OpenCover XML to `CoverageReports/<run id>/`
+in the test project, which is git-ignored; SonarQube and ReportGenerator both read this format. To add another
+format, list it in `<Format>`, for example `opencover,cobertura`.
 
 ## Developing this template
 
@@ -182,6 +188,24 @@ Docker builds have no git history, so pass the version in: `docker build source 
 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
+
+### v2.0.2 — 2026-11-29
+
+Test and coverage update; no changes to the application code a generated solution ships with.
+
+- **Wider test coverage.** New unit tests for application versioning, correlation-ID middleware, health check
+  configuration, database providers, the Dapper connection factory, infrastructure registration, slice
+  infrastructure, and, with EF Core, the command context, `IWriteSet<TEntity>`, entity mappings and the sample
+  slice handlers. New host tests start the real API with no database (startup, middleware, health endpoints,
+  error responses), and `ProductionHostTests` checks that development-only endpoints aren't exposed in Production.
+- **EF Core unit tests without Docker.** The real query and command contexts run against an in-memory SQLite
+  database (Microsoft.EntityFrameworkCore.Sqlite). `ApiFactory` now takes an optional environment name.
+- **Code coverage.** `coverage.runsettings` turns on coverlet for every test run and writes OpenCover reports to
+  the test project's `CoverageReports/` folder. Only the Domain, Infrastructure and API assemblies are measured, and
+  generated code is left out.
+- **Template output.** `CoverageReports/` is git-ignored and kept out of both the package and generated solutions.
+  Tests that only apply to EF Core or Dapper are dropped when that option isn't chosen.
+- README: added release history.
 
 ### v2.0.1 — 2026-11-29
 
