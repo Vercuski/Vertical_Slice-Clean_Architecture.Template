@@ -46,16 +46,16 @@
     <PackageReference Include="EFCore.BulkExtensions.MySql" Version="10.0.2" />
     <!--#endif -->
     <!--#if (HasDapper) -->
-    <PackageReference Include="Dapper" Version="2.1.89" />
+    <PackageReference Include="Dapper" Version="2.1.100" />
     <!--#endif -->
     <!--#if (HasDapper && HasSqlServer) -->
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <!--#endif -->
     <!--#if (HasDapper && HasPostgreSql) -->
     <PackageReference Include="Npgsql" Version="10.0.3" />
     <!--#endif -->
     <!--#if (HasDapper && HasMySql) -->
-    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+    <PackageReference Include="MySqlConnector" Version="3.0.0" />
     <!--#endif -->
   </ItemGroup>
 
