@@ -1,4 +1,4 @@
-Check out <a href="https://scott.vercuski.com" target="_blank" rel="noopener noreferrer">https://scott.vercuski.com</a> for more projects and solution/software architecture knowledge.
+Check out [https://scott.vercuski.com](https://scott.vercuski.com) for more projects and solution/software architecture knowledge.
 
 # Vertical Slice + Clean Architecture Template
 
