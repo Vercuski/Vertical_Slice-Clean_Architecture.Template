@@ -178,6 +178,90 @@ secrets; see the comments at the top of `build.yml`.
 Docker builds have no git history, so pass the version in: `docker build source -f <API project>/Dockerfile
 --build-arg APP_VERSION=1.4.0` (it becomes `MinVerVersionOverride`). Without it the image is versioned `0.0.0-alpha.0`.
 
+## Version history
+
+Release notes for each tagged version, newest first. Every version is published to
+[NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
+
+### v2.0.1 — 2026-11-29
+
+Dependency update; no template code changes.
+
+- **Data access:** Dapper 2.1.89 → 2.1.100, Microsoft.Data.SqlClient 7.1.2 → 8.0.0, MySqlConnector 2.6.2 → 3.0.0.
+- **API:** Scalar.AspNetCore 2.21.0 → 3.3.0.
+- **Tests:** NUnit 4.6.1 → 5.0.0, coverlet.collector 10.1.0 → 10.1.1, Testcontainers (MsSql, PostgreSql, MySql) 4.16.0 → 4.17.0.
+- README links switched to Markdown link syntax.
+
+### v2.0.0 — 2026-11-28
+
+**Breaking:** EF Core slices now depend on interfaces instead of the concrete contexts.
+
+- **Strict CQRS contexts.** Added `IQueryDbContext` (query only, no tracking) and `ICommandDbContext` (add, update,
+  remove and save, but no queries), registered in DI. The concrete `QueryDbContext` and `CommandDbContext` are
+  internal, so a slice can't query through the command side or write through the query side.
+- **Entity-agnostic contexts.** Slices use `Set<TEntity>()` on either interface, and the write side gets an
+  `IWriteSet<TEntity>` abstraction. A new entity needs only its `IEntityTypeConfiguration`; the contexts don't change.
+- **Bulk operations** on `ICommandDbContext` via EFCore.BulkExtensions: `BulkInsertAsync`, `BulkUpdateAsync`,
+  `BulkInsertOrUpdateAsync`, `BulkDeleteAsync`, `BulkSaveChangesAsync`, `BulkInsertOrUpdateOrDeleteAsync`
+  (SQL Server only) and `TruncateAsync<TEntity>()`. Includes engine-specific handling for MySQL (`MySqlBulkCopy`,
+  primary-key deletes).
+- `PostSample` now checks for duplicate emails through the query context and writes through the command context.
+- New integration tests for the bulk operations and unit tests guarding the read/write split.
+- README: documented the contexts, bulk operations and EFCore.BulkExtensions licensing; added a link to the author's website.
+
+**Upgrading:** replace `QueryDbContext` / `CommandDbContext` handler parameters with `IQueryDbContext` /
+`ICommandDbContext`, and replace entity-specific `DbSet` properties (for example `db.Samples`) with `db.Set<TEntity>()`.
+
+### v1.1.2 — 2026-11-19
+
+- Health check responses now receive the request's cancellation token.
+- The API starts with `RunAsync`.
+- Tests use C# collection expressions.
+- SonarQube output and patch files are git-ignored.
+- README: added the architecture diagram, NuGet install instructions and a NuGet badge.
+
+### v1.1.1 — 2026-11-14
+
+- **Template package versioning.** The package never carries a pre-release suffix: a tagged commit packs as
+  `Major.Minor.Patch`, and later commits add the commit height as a fourth number (for example `1.1.0.3`).
+  Generated solutions keep MinVer's pre-release versioning.
+- Predictable MinVer fallbacks when no git tags are available.
+- Docker builds accept the version through the `APP_VERSION` build argument.
+- The API is the solution's default startup project.
+
+### v1.1.0 — 2026-11-13
+
+- Added the [Scalar](https://scalar.com) API reference in Development at `/scalar`, reading the OpenAPI document
+  at `/openapi/v1.json`, with C# `HttpClient` examples. Launch profiles open it on start.
+- DocFX upgraded from 2.80.1 to 2.81.0, with Razor source generation disabled for documentation builds.
+- Template verification matrix reformatted (same coverage).
+
+### v1.0.0 — 2026-11-13
+
+First stable release: the template becomes configurable.
+
+- **Options:** ORM (`--data-access`: `EfCore` or `Dapper`) and database engine (`--database`: `SqlServer`,
+  `PostgreSql` or `MySql`/MariaDB). Generated solutions contain only the projects, packages and code for the chosen options.
+- **Persistence** in the Infrastructure project with a read/write split: `QueryDbContext` / `CommandDbContext` for
+  EF Core, read and write connection factories for Dapper, separate connection strings validated at startup, and
+  per-engine database providers.
+- **Cross-cutting infrastructure:** health checks (`/health`, `/health/live`), MinVer-based application versioning
+  logged at startup, correlation IDs, JSON console logging, RFC 9457 problem details and OpenAPI.
+- Validated domain entities and per-slice request/response contracts.
+- **Test project** (NUnit): architecture tests, unit tests, host tests and database integration tests with Testcontainers.
+- CI verifies all six ORM/engine combinations.
+
+### v0.1.0 — 2026-11-12
+
+Initial release of the .NET 10 template.
+
+- Domain, Infrastructure (EF Core) and Presentation.API projects.
+- Vertical-slice infrastructure that discovers and maps endpoints, handlers and validators, with sample
+  `GetSample` / `PostSample` slices and standardized errors.
+- Dockerfile for the API.
+- CI/CD workflows for build and test, template packing and verification, releases, Docker and DocFX documentation.
+- `Drop_and_Recreate_Template.ps1` and `verify-template.sh` tooling.
+
 ## License
 
 [MIT](https://github.com/Vercuski/Vertical_Slice-Clean_Architecture.Template/blob/main/LICENSE)
