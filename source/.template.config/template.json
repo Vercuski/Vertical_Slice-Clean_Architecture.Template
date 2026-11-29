@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "http://json.schemastore.org/template",
   "author": "Scott Vercuski",
   "classifications": [
@@ -103,20 +103,29 @@
             "**/[Oo]bj/**",
             "**/.vs/**",
             "**/*.user",
-            "**/TestResults/**"
+            "**/TestResults/**",
+            "**/CoverageReports/**"
           ]
         },
         {
           "condition": "(!HasEfCore)",
           "exclude": [
             "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/Contexts/**",
-            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/Configurations/**"
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/Configurations/**",
+            "Vertical-Slice_Clean-Architecture.Tests/Support/SqliteDatabase.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/CommandDbContextTests.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/PersistenceContextTests.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/SampleEntityConfigurationTests.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/SampleSliceHandlerTests.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/WriteSetTests.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/IntegrationTests/Database/BulkOperationTests.cs"
           ]
         },
         {
           "condition": "(!HasDapper)",
           "exclude": [
-            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/ConnectionFactory/**"
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/ConnectionFactory/**",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/ConnectionFactoryTests.cs"
           ]
         },
         {

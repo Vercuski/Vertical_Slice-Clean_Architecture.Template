@@ -8,20 +8,21 @@ namespace Vertical_Slice_Clean_Architecture.Tests.Support;
 /// given database.
 /// </summary>
 /// <remarks>
-/// The host runs in the Development environment, where the service provider validates every
-/// registration when it is built. A missing registration (for example a handler whose DbContext was
+/// The host runs in the Development environment unless another is given. In Development the service
+/// provider validates every registration when it is built. A missing registration (for example a handler whose DbContext was
 /// never added) therefore fails the tests at startup, as it would fail the real application.
 /// </remarks>
 /// <param name="connectionString">Used for both the query and the command connection strings.</param>
-internal sealed class ApiFactory(string connectionString) : WebApplicationFactory<Program>
+/// <param name="environment">The host environment name; Development by default.</param>
+internal sealed class ApiFactory(string connectionString, string environment = "Development") : WebApplicationFactory<Program>
 {
     /// <summary>
-    /// Selects the Development environment and replaces both connection strings.
+    /// Selects the environment and replaces both connection strings.
     /// </summary>
     /// <param name="builder">The web host builder to configure.</param>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(environment);
         builder.UseSetting("ConnectionStrings:QueryDbConnection", connectionString);
         builder.UseSetting("ConnectionStrings:CommandDbConnection", connectionString);
     }

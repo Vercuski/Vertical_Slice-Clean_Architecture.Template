@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Referenced by RunSettingsFilePath in the test project, so `dotnet test` and the Visual Studio Test
+  Explorer collect coverage with coverlet on every run. Each run writes its report as OpenCover XML
+  to CoverageReports/<run id>/coverage.opencover.xml in the test project (git-ignored), the format
+  SonarQube's .NET analyzer imports (sonar.cs.opencover.reportsPaths) and ReportGenerator reads. Other
+  formats can be added to <Format>, separated by commas (for example opencover,cobertura for Azure DevOps).
+-->
+<RunSettings>
+  <RunConfiguration>
+    <!-- Relative to this file, so reports land in the test project's CoverageReports folder however the tests are run. -->
+    <ResultsDirectory>./CoverageReports</ResultsDirectory>
+  </RunConfiguration>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>opencover</Format>
+          <!-- Measure the solution's own assemblies only, not the tests or third-party packages. -->
+          <Include>[Vertical-Slice_Clean-Architecture.Domain]*,[Vertical-Slice_Clean-Architecture.Infrastructure]*,[Vertical-Slice_Clean-Architecture.Presentation.API]*</Include>
+          <!-- Source generated into obj/ (for example the OpenAPI XML comment support) is not the solution's code. -->
+          <ExcludeByFile>**/obj/**/*.cs</ExcludeByFile>
+          <ExcludeByAttribute>Obsolete,GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+          <SkipAutoProps>true</SkipAutoProps>
+          <DeterministicReport>false</DeterministicReport>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

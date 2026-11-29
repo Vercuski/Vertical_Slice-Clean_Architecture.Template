@@ -37,6 +37,22 @@ public class DatabaseHealthCheckTests
     private const string Hangs = "hangs";
 
     /// <summary>
+    /// A connection string for which the connection fails with a non-database error, some time after
+    /// the check has given up on it.
+    /// </summary>
+    private const string FailsLater = "fails-later";
+
+    /// <summary>
+    /// How long a <see cref="FailsLater"/> connection takes to fail.
+    /// </summary>
+    private static readonly TimeSpan FailureDelay = TimeSpan.FromMilliseconds(300);
+
+    /// <summary>
+    /// The message of the late failure, to recognise it among unobserved exceptions.
+    /// </summary>
+    private const string LateFailureMessage = "The abandoned probe failed late.";
+
+    /// <summary>
     /// Both databases answer: the result is healthy and names the engine.
     /// </summary>
     /// <returns>A task representing the asynchronous test.</returns>
@@ -93,6 +109,55 @@ public class DatabaseHealthCheckTests
     }
 
     /// <summary>
+    /// When the check gives up on a probe that later fails, that failure is observed, so it is not
+    /// reported as an unobserved task exception (which can crash hosts configured to treat those as fatal).
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task CheckHealthAsync_Should_ObserveAnAbandonedProbesLateFailure()
+    {
+        var unobserved = new List<Exception>();
+        void OnUnobserved(object? sender, UnobservedTaskExceptionEventArgs e)
+        {
+            lock (unobserved)
+            {
+                unobserved.AddRange(e.Exception.Flatten().InnerExceptions.Where(x => x.Message == LateFailureMessage));
+            }
+        }
+
+        TaskScheduler.UnobservedTaskException += OnUnobserved;
+        try
+        {
+            RunAbandonedCheck();
+
+            // Let the abandoned probe fail, then collect the tasks so any unobserved exception is reported.
+            await Task.Delay(FailureDelay * 3);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        }
+        finally
+        {
+            TaskScheduler.UnobservedTaskException -= OnUnobserved;
+        }
+
+        Assert.That(unobserved, Is.Empty);
+    }
+
+    /// <summary>
+    /// Runs a check whose query probe is abandoned on timeout and fails afterwards. Kept in its own
+    /// method so no reference to the check's tasks outlives it.
+    /// </summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void RunAbandonedCheck()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+        Assert.That(
+            async () => await RunAsync(query: FailsLater, command: Reachable, timeout.Token),
+            Throws.InstanceOf<OperationCanceledException>());
+    }
+
+    /// <summary>
     /// Runs a <see cref="DatabaseHealthCheck"/> over the given connection strings.
     /// </summary>
     /// <param name="query">The query connection string.</param>
@@ -135,7 +200,12 @@ public class DatabaseHealthCheckTests
         /// <inheritdoc />
         public DbConnection CreateConnection(string connectionString)
         {
-            return connectionString == Hangs ? new HangingConnection() : new SqliteConnection(connectionString);
+            return connectionString switch
+            {
+                Hangs => new HangingConnection(),
+                FailsLater => new HangingConnection(failAfter: FailureDelay),
+                _ => new SqliteConnection(connectionString),
+            };
         }
     }
 
@@ -143,7 +213,8 @@ public class DatabaseHealthCheckTests
     /// A connection whose <see cref="OpenAsync"/> never completes and ignores cancellation, like a
     /// driver stuck in a handshake with a server that never answers.
     /// </summary>
-    private sealed class HangingConnection : DbConnection
+    /// <param name="failAfter">If set, opening fails with a non-database error after this delay instead of hanging.</param>
+    private sealed class HangingConnection(TimeSpan? failAfter = null) : DbConnection
     {
         /// <inheritdoc />
         [System.Diagnostics.CodeAnalysis.AllowNull]
@@ -162,9 +233,16 @@ public class DatabaseHealthCheckTests
         public override ConnectionState State => ConnectionState.Connecting;
 
         /// <inheritdoc />
-        public override Task OpenAsync(CancellationToken cancellationToken)
+        public override async Task OpenAsync(CancellationToken cancellationToken)
         {
-            return new TaskCompletionSource().Task;
+            if (failAfter is null)
+            {
+                await new TaskCompletionSource().Task;
+            }
+
+            // Ignores the token, like a driver stuck in its own connect timeout.
+            await Task.Delay(failAfter!.Value, CancellationToken.None);
+            throw new InvalidOperationException(LateFailureMessage);
         }
 
         /// <inheritdoc />

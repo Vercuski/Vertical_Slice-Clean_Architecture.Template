@@ -157,6 +157,42 @@ public class HostTests
     }
 
     /// <summary>
+    /// A valid request passes validation and reaches its handler; when the handler fails (here, the
+    /// database being unreachable) the client gets a 500 problem with the correlation ID, not a hang or a 400.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ValidRequest_Should_ReachTheHandler()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/Sample")
+        {
+            Content = JsonContent.Create(new { name = "Valid", email = "valid@example.com" }),
+        };
+        request.Headers.Add(CorrelationIdMiddleware.HeaderName, "valid-request");
+
+        var response = await _client.SendAsync(request);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.InternalServerError));
+            Assert.That(problem.GetProperty("correlationId").GetString(), Is.EqualTo("valid-request"));
+        }
+    }
+
+    /// <summary>
+    /// A route value that is not a GUID does not match the route, so it is a 404 rather than an error.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task NonGuidId_Should_Return404()
+    {
+        var response = await _client.GetAsync("/Sample/not-a-guid");
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+    }
+
+    /// <summary>
     /// Every slice is mapped and described in the OpenAPI document.
     /// </summary>
     /// <returns>A task representing the asynchronous test.</returns>

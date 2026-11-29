@@ -8,6 +8,11 @@
     <!-- Directory.Build.props marks every project as a publishable non-test project; this one is the exception. -->
     <IsTestProject>true</IsTestProject>
     <IsPublishable>false</IsPublishable>
+    <!--
+      Coverage settings for `dotnet test` and Visual Studio: coverage.runsettings turns on the coverlet
+      collector (Cobertura output under TestResults/) and leaves generated code out of the numbers.
+    -->
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)\coverage.runsettings</RunSettingsFilePath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,6 +33,13 @@
     <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
     <!-- A real, in-process ADO.NET connection for the database health check unit tests. -->
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <!--#if (HasEfCore) -->
+    <!--
+      An in-memory SQLite database behind the real QueryDbContext and CommandDbContext, so the contexts,
+      the entity mappings and the slice handlers are unit-tested without Docker.
+    -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+    <!--#endif -->
     <!-- Throwaway database server for the database integration tests (needs Docker). -->
     <!--#if (HasSqlServer) -->
     <PackageReference Include="Testcontainers.MsSql" Version="4.17.0" />
@@ -38,6 +50,10 @@
     <!--#if (HasMySql) -->
     <PackageReference Include="Testcontainers.MySql" Version="4.17.0" />
     <!--#endif -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="coverage.runsettings" />
   </ItemGroup>
 
   <ItemGroup>

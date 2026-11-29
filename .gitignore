@@ -146,6 +146,8 @@ _TeamCity*
 coverage*.json
 coverage*.xml
 coverage*.info
+# Coverage reports written by the test project (see coverage.runsettings)
+**/CoverageReports/
 
 # Visual Studio code coverage results
 *.coverage

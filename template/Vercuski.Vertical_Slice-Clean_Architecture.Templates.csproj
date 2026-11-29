@@ -40,7 +40,7 @@
 
   <ItemGroup>
     <Content Include="..\source\**\*"
-             Exclude="..\source\**\bin\**;..\source\**\obj\**;..\source\**\.vs\**;..\source\**\*.user;..\source\**\TestResults\**"
+             Exclude="..\source\**\bin\**;..\source\**\obj\**;..\source\**\.vs\**;..\source\**\*.user;..\source\**\TestResults\**;..\source\**\CoverageReports\**"
              PackagePath="content" />
     <None Include="..\source\.template.config\icon.png" Pack="true" PackagePath="\" Visible="false" />
     <None Include="..\README.md" Pack="true" PackagePath="\" Visible="false" />

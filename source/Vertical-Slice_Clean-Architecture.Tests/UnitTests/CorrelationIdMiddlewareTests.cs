@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Logging.Abstractions;
+using System.Diagnostics;
 using Vertical_Slice_Clean_Architecture.Infrastructure.Correlation;
 
 namespace Vertical_Slice_Clean_Architecture.Tests.UnitTests;
@@ -120,5 +122,100 @@ public class CorrelationIdMiddlewareTests
         })));
 
         Assert.That(observed, Is.All.True);
+    }
+
+    /// <summary>
+    /// The correlation ID is written to the response header when the response starts.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task InvokeAsync_Should_WriteTheIdToTheResponseHeader()
+    {
+        var context = new DefaultHttpContext();
+        var response = new StartableResponseFeature();
+        context.Features.Set<IHttpResponseFeature>(response);
+        context.Request.Headers[CorrelationIdMiddleware.HeaderName] = "header-123";
+        var middleware = new CorrelationIdMiddleware(_ => Task.CompletedTask);
+
+        await middleware.InvokeAsync(context, new CorrelationIdAccessor(), NullLogger<CorrelationIdMiddleware>.Instance);
+        await response.StartAsync();
+
+        Assert.That(context.Response.Headers[CorrelationIdMiddleware.HeaderName].ToString(), Is.EqualTo("header-123"));
+    }
+
+    /// <summary>
+    /// The correlation ID is tagged on the current trace activity, so traces and logs can be joined.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task InvokeAsync_Should_TagTheCurrentActivity()
+    {
+        using var activity = new Activity("request").Start();
+        var context = new DefaultHttpContext();
+        context.Request.Headers[CorrelationIdMiddleware.HeaderName] = "trace-123";
+        var middleware = new CorrelationIdMiddleware(_ => Task.CompletedTask);
+
+        await middleware.InvokeAsync(context, new CorrelationIdAccessor(), NullLogger<CorrelationIdMiddleware>.Instance);
+
+        Assert.That(activity.GetTagItem("correlation.id"), Is.EqualTo("trace-123"));
+    }
+
+    /// <summary>
+    /// Outside a request (no ID set in this flow) the accessor reports an empty ID, not null.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Accessor_Should_ReportEmpty_WhenNoIdIsSet()
+    {
+        var accessor = new CorrelationIdAccessor();
+
+        Task<string> read;
+        using (ExecutionContext.SuppressFlow())
+        {
+            read = Task.Run(() => accessor.CorrelationId);
+        }
+
+        Assert.That(await read, Is.Empty);
+    }
+
+    /// <summary>
+    /// A blank ID is rejected.
+    /// </summary>
+    /// <param name="value">The value to set.</param>
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("   ")]
+    public void Accessor_Should_RejectBlankIds(string? value)
+    {
+        Assert.That(() => new CorrelationIdAccessor().Set(value!), Throws.InstanceOf<ArgumentException>());
+    }
+
+    /// <summary>
+    /// A response feature whose <c>OnStarting</c> callbacks run when the test says the response starts.
+    /// </summary>
+    private sealed class StartableResponseFeature : HttpResponseFeature
+    {
+        /// <summary>
+        /// The registered callbacks, in registration order.
+        /// </summary>
+        private readonly List<(Func<object, Task> Callback, object State)> _onStarting = [];
+
+        /// <inheritdoc />
+        public override void OnStarting(Func<object, Task> callback, object state)
+        {
+            _onStarting.Add((callback, state));
+        }
+
+        /// <summary>
+        /// Runs the <c>OnStarting</c> callbacks, as the server does before sending headers.
+        /// </summary>
+        /// <returns>A task that completes when every callback has run.</returns>
+        public async Task StartAsync()
+        {
+            foreach (var (callback, state) in _onStarting)
+            {
+                await callback(state);
+            }
+        }
     }
 }
