@@ -82,7 +82,7 @@ public class BulkOperationTests
 
         await CommandAsync(db => db.BulkDeleteAsync(samples.Take(2)));
 
-        Assert.That((await ReadAsync(samples)).Select(sample => sample.Id), Is.EqualTo(new[] { samples[2].Id }));
+        Assert.That((await ReadAsync(samples)).Select(sample => sample.Id), Is.EqualTo([samples[2].Id]));
     }
 
     /// <summary>
@@ -122,7 +122,7 @@ public class BulkOperationTests
         var all = await ReadAllAsync();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(all.Select(sample => sample.Id), Is.EquivalentTo(new[] { kept.Id, added.Id }));
+            Assert.That(all.Select(sample => sample.Id), Is.EquivalentTo([kept.Id, added.Id]));
             Assert.That(all.Single(sample => sample.Id == kept.Id).IsActive, Is.False);
         }
     }
@@ -186,9 +186,7 @@ public class BulkOperationTests
     private static List<SampleEntity> NewSamples(int count)
     {
         var batch = Guid.NewGuid().ToString("N");
-        return Enumerable.Range(0, count)
-            .Select(index => SampleEntity.Create($"Bulk {index}", $"{batch}-{index}@example.com"))
-            .ToList();
+        return [.. Enumerable.Range(0, count).Select(index => SampleEntity.Create($"Bulk {index}", $"{batch}-{index}@example.com"))];
     }
 }
 #endif

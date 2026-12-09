@@ -52,7 +52,7 @@ public class CommandDbContextTests
             Assert.That(await db.SaveChangesAsync(), Is.EqualTo(1));
         }
 
-        Assert.That(await ReadIdsAsync(), Is.EqualTo(new[] { sample.Id }));
+        Assert.That(await ReadIdsAsync(), Is.EqualTo([sample.Id]));
     }
 
     /// <summary>
@@ -95,7 +95,7 @@ public class CommandDbContextTests
             await transaction.CommitAsync();
         }
 
-        Assert.That(await ReadIdsAsync(), Is.EqualTo(new[] { sample.Id }));
+        Assert.That(await ReadIdsAsync(), Is.EqualTo([sample.Id]));
     }
 
     /// <summary>

@@ -53,7 +53,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Install DocFX
         run: dotnet tool install --global docfx --version "$DOCFX_VERSION"

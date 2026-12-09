@@ -4,14 +4,14 @@
 #   docker build source -f source/Vertical-Slice_Clean-Architecture.Presentation.API/Dockerfile --build-arg APP_VERSION=2.0.0 -t api:local
 #   docker run --rm -p 8080:8080 api:local
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 USER app
 WORKDIR /app
 # The ASP.NET Core image listens on HTTP port 8080. 8081 is the HTTPS port that Visual Studio's container tooling uses for debugging.
 EXPOSE 8080
 EXPOSE 8081
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 # Semantic version to stamp on the assemblies. The build context has no git history, so MinVer
 # can't calculate the version from tags here; CI passes it in with

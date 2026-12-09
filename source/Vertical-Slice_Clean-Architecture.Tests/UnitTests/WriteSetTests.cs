@@ -155,7 +155,7 @@ public class WriteSetTests
         var stored = await ((IQueryDbContext)query).Set<SampleEntity>().ToListAsync();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(stored.Select(sample => sample.Id), Is.EquivalentTo(new[] { added.Id, updated.Id }));
+            Assert.That(stored.Select(sample => sample.Id), Is.EquivalentTo([added.Id, updated.Id]));
             Assert.That(stored.Single(sample => sample.Id == updated.Id).IsActive, Is.False);
         }
     }
