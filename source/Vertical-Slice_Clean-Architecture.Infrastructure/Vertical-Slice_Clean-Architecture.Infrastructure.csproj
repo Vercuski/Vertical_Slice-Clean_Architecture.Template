@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Vertical_Slice_Clean_Architecture.Infrastructure</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -17,17 +17,17 @@
   <!--#endif -->
   <ItemGroup>
     <!--#if (HasEfCore) -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
     <!--#endif -->
     <!--#if (HasEfCore && HasSqlServer) -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
     <!--#endif -->
     <!--#if (HasEfCore && HasPostgreSql) -->
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <!--#endif -->
     <!--#if (HasEfCore && HasMySql) -->
     <!-- The EF Core 10 continuation of Pomelo.EntityFrameworkCore.MySql, built on MySqlConnector. -->
-    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="10.0.14" />
+    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.0" />
     <!--#endif -->
     <!--#if (HasEfCore && HasSqlServer) -->
     <!--
@@ -36,14 +36,14 @@
       annual gross revenue, non-profits and open-source projects; everyone else needs a commercial license.
       See https://github.com/borisdj/EFCore.BulkExtensions/blob/master/LICENSE.txt. Stay on 10.x for EF Core 10.
     -->
-    <PackageReference Include="EFCore.BulkExtensions.SqlServer" Version="10.0.2" />
+    <PackageReference Include="EFCore.BulkExtensions.SqlServer" Version="11.0.0" />
     <!--#endif -->
     <!--#if (HasEfCore && HasPostgreSql) -->
-    <PackageReference Include="EFCore.BulkExtensions.PostgreSql" Version="10.0.2" />
+    <PackageReference Include="EFCore.BulkExtensions.PostgreSql" Version="11.0.0" />
     <!--#endif -->
     <!--#if (HasEfCore && HasMySql) -->
     <!-- Built on the same Microting MySQL provider as above. Bulk inserts need AllowLoadLocalInfile (see the README). -->
-    <PackageReference Include="EFCore.BulkExtensions.MySql" Version="10.0.2" />
+    <PackageReference Include="EFCore.BulkExtensions.MySql" Version="11.0.0" />
     <!--#endif -->
     <!--#if (HasDapper) -->
     <PackageReference Include="Dapper" Version="2.1.100" />
@@ -52,7 +52,7 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <!--#endif -->
     <!--#if (HasDapper && HasPostgreSql) -->
-    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <PackageReference Include="Npgsql" Version="11.0.0" />
     <!--#endif -->
     <!--#if (HasDapper && HasMySql) -->
     <PackageReference Include="MySqlConnector" Version="3.0.0" />
