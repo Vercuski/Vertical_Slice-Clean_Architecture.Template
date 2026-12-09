@@ -54,7 +54,7 @@ public class SampleEntityConfigurationTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(_entityType.GetTableName(), Is.EqualTo("Samples"));
-            Assert.That(_entityType.FindPrimaryKey()!.Properties, Is.EqualTo(new[] { id }));
+            Assert.That(_entityType.FindPrimaryKey()!.Properties, Is.EqualTo([id]));
             Assert.That(id.ValueGenerated, Is.EqualTo(ValueGenerated.Never));
         }
     }

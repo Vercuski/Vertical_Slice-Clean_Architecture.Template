@@ -31,7 +31,7 @@ public class SliceInfrastructureTests
         {
             Assert.That(LifetimeOf(services, typeof(GetSample.Handler)), Is.EqualTo(ServiceLifetime.Scoped));
             Assert.That(LifetimeOf(services, typeof(PostSample.Handler)), Is.EqualTo(ServiceLifetime.Scoped));
-            Assert.That(endpoints.Select(d => d.ImplementationType), Is.EquivalentTo(new[] { typeof(GetSample.Endpoint), typeof(PostSample.Endpoint) }));
+            Assert.That(endpoints.Select(d => d.ImplementationType), Is.EquivalentTo([typeof(GetSample.Endpoint), typeof(PostSample.Endpoint)]));
             Assert.That(endpoints.Select(d => d.Lifetime), Is.All.EqualTo(ServiceLifetime.Singleton));
             Assert.That(services.Any(d => d.ServiceType == typeof(IValidator<PostSample.Command>)), Is.True);
         }
