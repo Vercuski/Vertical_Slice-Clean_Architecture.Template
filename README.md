@@ -4,7 +4,7 @@ Check out [https://scott.vercuski.com](https://scott.vercuski.com) for more proj
 
 [![NuGet](https://img.shields.io/nuget/v/Vercuski.Vertical_Slice-Clean_Architecture.Templates.svg)](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates)
 
-A `dotnet new` / Visual Studio template for a .NET 10 Minimal API that organizes features as
+A `dotnet new` / Visual Studio template for a .NET 11 Minimal API that organizes features as
 **vertical slices** on top of **Clean Architecture** layers. Each use case lives in one file — its
 request, response, validator, handler and endpoint — while the domain model and the infrastructure
 stay in their own projects.
@@ -56,7 +56,7 @@ MyCompany.MyProduct/
 ## Install
 
 The template is published on NuGet as
-[Vercuski.Vertical_Slice-Clean_Architecture.Templates](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates). Install it with the .NET 10 SDK:
+[Vercuski.Vertical_Slice-Clean_Architecture.Templates](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates). Install it with the .NET 11 SDK:
 
 ```powershell
 dotnet new install Vercuski.Vertical_Slice-Clean_Architecture.Templates
@@ -188,6 +188,25 @@ Docker builds have no git history, so pass the version in: `docker build source 
 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
+
+### v3.0.0 — 2026-12-09
+
+**Breaking:** the template and the solutions it generates now target .NET 11.
+
+- **Target framework.** The Domain, Infrastructure, Presentation.API and Tests projects target `net11.0`, and the
+  `Dockerfile` uses the `mcr.microsoft.com/dotnet/aspnet:11.0` and `sdk:11.0` images.
+- **EF Core and providers:** Microsoft.EntityFrameworkCore.Relational / SqlServer / Design 10.0.15 → 11.0.1,
+  Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3 → 11.0.0, Microting.EntityFrameworkCore.MySql 10.0.14 → 11.0.0,
+  Npgsql 10.0.3 → 11.0.0, EFCore.BulkExtensions (SqlServer, PostgreSql, MySql) 10.0.2 → 11.0.0.
+- **API:** Microsoft.AspNetCore.OpenApi 10.0.15 → 11.0.1, Scalar.AspNetCore 3.3.0 → 3.4.4.
+- **Tests:** Microsoft.AspNetCore.Mvc.Testing, Microsoft.Data.Sqlite and Microsoft.EntityFrameworkCore.Sqlite
+  10.0.15 → 11.0.1, Microsoft.NET.Test.Sdk 18.12.0 → 18.13.0, NUnit3TestAdapter 6.3.1 → 6.4.0. Tests use C#
+  collection expressions throughout.
+- **CI:** the Build, Template and Documentation workflows install the .NET 11 SDK.
+
+**Upgrading:** install the .NET 11 SDK before installing this version of the template. Solutions generated from
+v2.x keep working on .NET 10; to move one to .NET 11, change each project's `TargetFramework` to `net11.0`,
+update the `Dockerfile` base images to `11.0`, and update the packages above to the same versions.
 
 ### v2.0.2 — 2026-11-29
 
