@@ -41,7 +41,7 @@ public class SliceTests
             .ShouldNot().HaveDependencyOnAny(otherFeatures)
             .GetResult();
 
-        Assert.That(result.FailingTypeNames ?? [], Is.Empty);
+        Assert.That(result.FailingTypes.Select(type => type.FullName), Is.Empty);
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public class SliceTests
             .And().ResideInNamespace(Layers.FeaturesNamespace)
             .GetResult();
 
-        Assert.That(result.FailingTypeNames ?? [], Is.Empty);
+        Assert.That(result.FailingTypes.Select(type => type.FullName), Is.Empty);
     }
 
     /// <summary>
@@ -73,6 +73,6 @@ public class SliceTests
             .And().BeSealed()
             .GetResult();
 
-        Assert.That(result.FailingTypeNames ?? [], Is.Empty);
+        Assert.That(result.FailingTypes.Select(type => type.FullName), Is.Empty);
     }
 }

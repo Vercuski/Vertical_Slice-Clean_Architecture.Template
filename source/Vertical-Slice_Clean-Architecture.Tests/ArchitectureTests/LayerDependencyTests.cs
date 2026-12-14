@@ -25,7 +25,7 @@ public class LayerDependencyTests
                 "Microsoft.AspNetCore")
             .GetResult();
 
-        Assert.That(result.FailingTypeNames ?? [], Is.Empty);
+        Assert.That(result.FailingTypes.Select(type => type.FullName), Is.Empty);
     }
 
     /// <summary>
@@ -36,9 +36,9 @@ public class LayerDependencyTests
     {
         var result = Types.InAssembly(Layers.Infrastructure)
             .ShouldNot()
-            .HaveDependencyOn(Layers.ApiNamespace)
+            .HaveDependencyOnAny(Layers.ApiNamespace)
             .GetResult();
 
-        Assert.That(result.FailingTypeNames ?? [], Is.Empty);
+        Assert.That(result.FailingTypes.Select(type => type.FullName), Is.Empty);
     }
 }
