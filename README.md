@@ -28,6 +28,8 @@ MyCompany.MyProduct/
 ├─ MyCompany.MyProduct.Infrastructure/    Persistence, health checks, correlation IDs, logging, versioning.
 ├─ MyCompany.MyProduct.Presentation.API/  Composition root and the feature slices (Features/<Feature>/<UseCase>.cs).
 ├─ MyCompany.MyProduct.Tests/             Architecture, unit, host and database tests.
+├─ MyCompany.MyProduct.AppHost/           Only with --aspire: starts the database and the API together.
+├─ MyCompany.MyProduct.ServiceDefaults/   Only with --aspire: OpenTelemetry, service discovery, HTTP resilience.
 ├─ Directory.Build.props                  Shared build settings (warnings as errors, MinVer versioning).
 └─ Directory.Packages.props               Every package version, in one place (Central Package Management).
 ```
@@ -53,6 +55,8 @@ MyCompany.MyProduct/
   tests against the real host, and end-to-end slice tests against a real database in Docker
   ([Testcontainers](https://dotnet.testcontainers.org/)).
 - **Container.** A multi-stage `Dockerfile` for the API.
+- **Aspire (optional).** `--aspire` adds an [Aspire](https://aspire.dev) AppHost that starts the database and the
+  API with one command, and a dashboard for their logs, traces and metrics. See [Run with Aspire](#run-with-aspire).
 
 ## Install
 
@@ -76,13 +80,14 @@ On Windows, `Drop_and_Recreate_Template.ps1` uninstalls any previous version, pa
 ## Create a solution
 
 **Visual Studio:** *File → New → Project*, search for **Vertical Slice + Clean Architecture Solution**,
-and pick the ORM and database engine on the *Additional information* page.
+and pick the ORM, the database engine and whether to add Aspire on the *Additional information* page.
 
 **Command line:**
 
 ```powershell
 dotnet new vsca -n MyCompany.MyProduct                                        # EF Core on SQL Server
 dotnet new vsca -n MyCompany.MyProduct --data-access Dapper --database PostgreSql
+dotnet new vsca -n MyCompany.MyProduct --aspire                               # with an Aspire AppHost
 dotnet new vsca --help                                                        # all options
 ```
 
@@ -107,6 +112,27 @@ dotnet new vsca --help                                                        # 
 3. **Run** the API project; in Development the browser opens the [Scalar](https://scalar.com) API
    reference at `/scalar`, where every slice can be browsed and called. The OpenAPI document it reads
    is at `/openapi/v1.json`. The `.http` file next to the project calls the sample endpoints too.
+
+### Run with Aspire
+
+With `--aspire`, skip step 1. Start Docker, then run the AppHost project:
+
+```powershell
+dotnet run --project MyCompany.MyProduct.AppHost
+```
+
+It starts a database container, waits until it is ready, starts the API with both connection strings set, and
+prints a link to the dashboard. The data is kept in a Docker volume between runs. Both connection strings point at
+the same database; `AppHost.cs` is where to add a replica for the read side.
+
+The database starts empty, so the schema (step 2) is still yours to create. The server's port and password are
+generated; copy the connection string from the API's environment variables in the dashboard
+(`ConnectionStrings__CommandDbConnection`). With EF Core, pass it as `dotnet ef database update --connection "<connection string>"`.
+
+The API calls `AddServiceDefaults()`, which adds OpenTelemetry, and service discovery and resilience for clients
+created by `IHttpClientFactory`. Telemetry is exported only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; the AppHost
+sets it, and in production you can point it at any OTLP collector. The health endpoints are the ones described
+above; `ServiceDefaults` adds none.
 
 ### Adding a feature
 
@@ -159,16 +185,20 @@ compile constants, so any combination builds and tests directly (default: EF Cor
 dotnet test source/Vertical-Slice_Clean-Architecture.slnx -p:TemplateDataAccess=Dapper -p:TemplateDatabase=MySql
 ```
 
+The Aspire projects always build from `source/`; add `-p:TemplateAspire=false` to build the API without them.
+
 `template/verify-template.sh <case> [dotnet new options]` generates a solution from the installed template and
 checks it: no template directives or template names left behind, the solution matches the projects on disk
 and in `source/`, the JSON is valid, it builds with zero warnings, and its tests pass.
+`template/smoke-aspire.sh <case> [dotnet new options]` generates a solution with `--aspire`, starts its AppHost in
+Docker, and checks that the API becomes healthy and its telemetry reaches the dashboard.
 
 ### CI workflows
 
 | Workflow | Runs on | What it does |
 |----------|---------|--------------|
 | **Build** (`build.yml`) | push / PR to `main`, `v*` tags | Builds and tests `source/`, builds the Docker image, and on `main` tags the next release (see below). |
-| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations. |
+| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, and `smoke-aspire.sh` for each engine. |
 | **Documentation** (`docs.yml`) | push to `main` | Generates Markdown API docs with DocFX and publishes them to [RepoDocumentation](https://github.com/Vercuski/RepoDocumentation). |
 
 ### Versioning and releases

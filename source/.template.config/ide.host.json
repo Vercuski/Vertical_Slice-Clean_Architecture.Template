@@ -22,6 +22,16 @@
         "text": "The database the solution connects to: Microsoft SQL Server, PostgreSQL, or MySQL / MariaDB. Only that engine's driver and EF Core provider are referenced."
       },
       "isVisible": true
+    },
+    {
+      "id": "IncludeAspire",
+      "name": {
+        "text": "Aspire"
+      },
+      "description": {
+        "text": "Add an Aspire AppHost, which starts a database container and the API together with a dashboard, and shared service defaults (OpenTelemetry, service discovery, HTTP resilience). Needs Docker to run."
+      },
+      "isVisible": true
     }
   ]
 }

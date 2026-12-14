@@ -27,6 +27,9 @@ COPY ["Directory.Build.props", "Directory.Packages.props", "./"]
 COPY ["Vertical-Slice_Clean-Architecture.Presentation.API/Vertical-Slice_Clean-Architecture.Presentation.API.csproj", "Vertical-Slice_Clean-Architecture.Presentation.API/"]
 COPY ["Vertical-Slice_Clean-Architecture.Infrastructure/Vertical-Slice_Clean-Architecture.Infrastructure.csproj", "Vertical-Slice_Clean-Architecture.Infrastructure/"]
 COPY ["Vertical-Slice_Clean-Architecture.Domain/Vertical-Slice_Clean-Architecture.Domain.csproj", "Vertical-Slice_Clean-Architecture.Domain/"]
+#if (IncludeAspire)
+COPY ["Vertical-Slice_Clean-Architecture.ServiceDefaults/Vertical-Slice_Clean-Architecture.ServiceDefaults.csproj", "Vertical-Slice_Clean-Architecture.ServiceDefaults/"]
+#endif
 RUN dotnet restore "./Vertical-Slice_Clean-Architecture.Presentation.API/Vertical-Slice_Clean-Architecture.Presentation.API.csproj"
 COPY . .
 WORKDIR "/src/Vertical-Slice_Clean-Architecture.Presentation.API"

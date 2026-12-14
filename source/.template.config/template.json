@@ -22,6 +22,9 @@
     "type": "solution",
     "editorTreatAs": "solution"
   },
+  "guids": [
+    "7c0c1a52-6c0e-4d0b-9a53-0d2f6f0b7a41"
+  ],
   "symbols": {
     "DataAccess": {
       "type": "parameter",
@@ -66,6 +69,67 @@
         }
       ]
     },
+    "IncludeAspire": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Aspire",
+      "description": "Include an Aspire AppHost, which starts a database container and the API together with a dashboard, and a ServiceDefaults project (OpenTelemetry, service discovery, HTTP resilience). Running the AppHost needs Docker."
+    },
+    "AppHostHttpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 17000,
+        "high": 17300
+      },
+      "replaces": "17239"
+    },
+    "AppHostHttpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 15000,
+        "high": 15300
+      },
+      "replaces": "15106"
+    },
+    "AppHostOtlpHttpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 21000,
+        "high": 21300
+      },
+      "replaces": "21269"
+    },
+    "AppHostOtlpHttpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 19000,
+        "high": 19300
+      },
+      "replaces": "19236"
+    },
+    "AppHostResourceHttpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 22000,
+        "high": 22300
+      },
+      "replaces": "22021"
+    },
+    "AppHostResourceHttpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 20000,
+        "high": 20300
+      },
+      "replaces": "20079"
+    },
     "HasEfCore": {
       "type": "computed",
       "value": "(DataAccess == \"EfCore\")"
@@ -105,6 +169,14 @@
             "**/*.user",
             "**/TestResults/**",
             "**/CoverageReports/**"
+          ]
+        },
+        {
+          "condition": "(!IncludeAspire)",
+          "exclude": [
+            "Vertical-Slice_Clean-Architecture.AppHost/**",
+            "Vertical-Slice_Clean-Architecture.ServiceDefaults/**",
+            "Vertical-Slice_Clean-Architecture.Tests/IntegrationTests/ServiceDefaultsTests.cs"
           ]
         },
         {
@@ -150,6 +222,30 @@
     }
   ],
   "SpecialCustomOperations": {
+    "**/Dockerfile": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "#if"
+            ],
+            "else": [
+              "#else"
+            ],
+            "elseif": [
+              "#elseif"
+            ],
+            "endif": [
+              "#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    },
     "**/appsettings*.json": {
       "operations": [
         {

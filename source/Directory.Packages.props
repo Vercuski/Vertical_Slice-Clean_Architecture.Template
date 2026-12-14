@@ -35,8 +35,10 @@
     <!--#if (HasDapper) -->
     <PackageVersion Include="Dapper" Version="2.1.100" />
     <!--#endif -->
-    <!--#if (HasDapper && HasSqlServer) -->
+    <!--#if ((HasDapper || IncludeAspire) && HasSqlServer) -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <!--#endif -->
+    <!--#if (HasDapper && HasSqlServer) -->
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <!--#endif -->
     <!--#if (HasDapper && HasPostgreSql) -->
@@ -46,6 +48,28 @@
     <PackageVersion Include="MySqlConnector" Version="3.0.0" />
     <!--#endif -->
   </ItemGroup>
+  <!--#if (IncludeAspire) -->
+  <ItemGroup Label="Aspire">
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+    <!--#if (HasMySql) -->
+    <PackageVersion Include="Aspire.Hosting.MySql" Version="17.0.1" />
+    <!--#endif -->
+    <!--#if (HasPostgreSql) -->
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
+    <!--#endif -->
+    <!--#if (HasSqlServer) -->
+    <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.1" />
+    <!--#endif -->
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
+  </ItemGroup>
+  <!--#endif -->
   <ItemGroup Label="Tests">
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />

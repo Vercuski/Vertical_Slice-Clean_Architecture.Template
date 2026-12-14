@@ -3,7 +3,8 @@
 #   1. no template directives (including //~ alternate-branch markers) survived generation
 #   2. no identity leaks (the template's source name or Vercuski) remain
 #   3. the generated .slnx lists exactly the .csproj files on disk
-#   4. the generated projects match the repo's real source/Vertical-Slice_Clean-Architecture.slnx (drift guard)
+#   4. the generated projects match the repo's real source/Vertical-Slice_Clean-Architecture.slnx (drift guard;
+#      the Aspire projects are expected only with --aspire)
 #   5. generated JSON parses strictly
 #   6. the solution builds with zero warnings (TreatWarningsAsErrors comes from Directory.Build.props)
 #   7. all generated tests pass (when the solution contains a test project)
@@ -47,6 +48,7 @@ disk_projects=$(find . -name '*.csproj' -not -path '*/bin/*' -not -path '*/obj/*
 
 # 4. drift guard: the template must reproduce the reference solution's projects
 ref_projects=$(dotnet sln "$REPO_ROOT/source/$SOURCE_NAME.slnx" list | grep -E '\.csproj$' | tr '\\' '/' | sed "s/$SOURCE_NAME/$NAME/g" | sort)
+[ -d "$NAME.AppHost" ] || ref_projects=$(echo "$ref_projects" | grep -vE '\.(AppHost|ServiceDefaults)\.csproj$')
 [ "$sln_projects" = "$ref_projects" ] || fail "template solution has drifted from source/$SOURCE_NAME.slnx:
   template:  $(echo $sln_projects)
   reference: $(echo $ref_projects)"
