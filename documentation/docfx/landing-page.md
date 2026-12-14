@@ -1,6 +1,6 @@
 # Vertical_Slice-Clean_Architecture.Template
 
-A .NET 10 `dotnet new` template that combines Vertical Slice Architecture with Clean Architecture
+A .NET 11 `dotnet new` template that combines Vertical Slice Architecture with Clean Architecture
 layering. Each feature is a self-contained slice: its request, response, validator, handler and
 endpoint live together in one file under `Features/`. The domain model and the infrastructure
 (persistence, health checks, correlation IDs, versioning) stay in their own projects.
