@@ -1,0 +1,7 @@
+<Project>
+  <!--
+    The template package project lives outside source/, but imports its Directory.Build.props, which
+    references MinVer. Importing the package versions too gives both the same MinVer version.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)..\source\Directory.Packages.props" />
+</Project>

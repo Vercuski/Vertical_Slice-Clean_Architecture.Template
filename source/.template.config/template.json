@@ -10,7 +10,7 @@
   "identity": "Vercuski.Vertical_Slice-Clean_Architecture.Solution",
   "groupIdentity": "Vercuski.Vertical_Slice-Clean_Architecture",
   "name": "Vertical Slice + Clean Architecture Solution",
-  "description": "A .NET 10 Minimal API solution that organizes features as vertical slices (request, validator, handler and endpoint in one file) on top of Clean Architecture Domain and Infrastructure layers, with FluentValidation and a choice of EF Core or Dapper on SQL Server, PostgreSQL or MySQL.",
+  "description": "A .NET 11 Minimal API solution that organizes features as vertical slices (request, validator, handler and endpoint in one file) on top of Clean Architecture Domain and Infrastructure layers, with FluentValidation and a choice of EF Core or Dapper on SQL Server, PostgreSQL or MySQL.",
   "shortName": [
     "vsca",
     "Vertical_Slice-Clean_Architecture"

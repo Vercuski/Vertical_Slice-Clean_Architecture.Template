@@ -28,7 +28,8 @@ MyCompany.MyProduct/
 ├─ MyCompany.MyProduct.Infrastructure/    Persistence, health checks, correlation IDs, logging, versioning.
 ├─ MyCompany.MyProduct.Presentation.API/  Composition root and the feature slices (Features/<Feature>/<UseCase>.cs).
 ├─ MyCompany.MyProduct.Tests/             Architecture, unit, host and database tests.
-└─ Directory.Build.props                  Shared build settings (warnings as errors, MinVer versioning).
+├─ Directory.Build.props                  Shared build settings (warnings as errors, MinVer versioning).
+└─ Directory.Packages.props               Every package version, in one place (Central Package Management).
 ```
 
 - **Vertical slices.** `AddSlices` discovers every handler, endpoint and FluentValidation validator;

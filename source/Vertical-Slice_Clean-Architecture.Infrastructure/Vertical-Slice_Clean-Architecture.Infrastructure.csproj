@@ -17,17 +17,17 @@
   <!--#endif -->
   <ItemGroup>
     <!--#if (HasEfCore) -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <!--#endif -->
     <!--#if (HasEfCore && HasSqlServer) -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <!--#endif -->
     <!--#if (HasEfCore && HasPostgreSql) -->
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!--#endif -->
     <!--#if (HasEfCore && HasMySql) -->
     <!-- The EF Core 10 continuation of Pomelo.EntityFrameworkCore.MySql, built on MySqlConnector. -->
-    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.0" />
+    <PackageReference Include="Microting.EntityFrameworkCore.MySql" />
     <!--#endif -->
     <!--#if (HasEfCore && HasSqlServer) -->
     <!--
@@ -36,26 +36,28 @@
       annual gross revenue, non-profits and open-source projects; everyone else needs a commercial license.
       See https://github.com/borisdj/EFCore.BulkExtensions/blob/master/LICENSE.txt. Stay on 10.x for EF Core 10.
     -->
-    <PackageReference Include="EFCore.BulkExtensions.SqlServer" Version="11.0.0" />
+    <PackageReference Include="EFCore.BulkExtensions.SqlServer" />
     <!--#endif -->
     <!--#if (HasEfCore && HasPostgreSql) -->
-    <PackageReference Include="EFCore.BulkExtensions.PostgreSql" Version="11.0.0" />
+    <PackageReference Include="EFCore.BulkExtensions.PostgreSql" />
     <!--#endif -->
     <!--#if (HasEfCore && HasMySql) -->
     <!-- Built on the same Microting MySQL provider as above. Bulk inserts need AllowLoadLocalInfile (see the README). -->
-    <PackageReference Include="EFCore.BulkExtensions.MySql" Version="11.0.0" />
+    <PackageReference Include="EFCore.BulkExtensions.MySql" />
     <!--#endif -->
     <!--#if (HasDapper) -->
-    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Dapper" />
     <!--#endif -->
     <!--#if (HasDapper && HasSqlServer) -->
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <!-- Patched version of a SqlClient dependency: the 10.0.15 it asks for has a known vulnerability (GHSA-jhxf-6qff-p2jg). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <!--#endif -->
     <!--#if (HasDapper && HasPostgreSql) -->
-    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="Npgsql" />
     <!--#endif -->
     <!--#if (HasDapper && HasMySql) -->
-    <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <PackageReference Include="MySqlConnector" />
     <!--#endif -->
   </ItemGroup>
 

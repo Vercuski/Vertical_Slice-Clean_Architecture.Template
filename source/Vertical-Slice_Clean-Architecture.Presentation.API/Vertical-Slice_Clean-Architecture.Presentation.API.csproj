@@ -8,13 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <!-- Scalar API reference UI over the OpenAPI document (Development only, see Program.cs). -->
-    <PackageReference Include="Scalar.AspNetCore" Version="3.4.4" />
+    <PackageReference Include="Scalar.AspNetCore" />
     <!--#if (HasEfCore) -->
     <!-- Lets `dotnet ef` use this project as the startup project for migrations (see CommandDbContext). -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
