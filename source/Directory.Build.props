@@ -32,7 +32,7 @@
     <MinVerDefaultPreReleaseIdentifiers></MinVerDefaultPreReleaseIdentifiers>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="MinVer" Version="8.0.0" PrivateAssets="all" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
   <!--
     MinVer warns (MINVER1001) when the solution isn't inside a git working directory, which

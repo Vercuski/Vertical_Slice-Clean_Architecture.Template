@@ -23,7 +23,7 @@ ARG APP_VERSION=
 ENV MinVerVersionOverride=${APP_VERSION}
 WORKDIR /src
 # Copy only the project files first so the restore layer stays cached until a dependency changes.
-COPY ["Directory.Build.props", "./"]
+COPY ["Directory.Build.props", "Directory.Packages.props", "./"]
 COPY ["Vertical-Slice_Clean-Architecture.Presentation.API/Vertical-Slice_Clean-Architecture.Presentation.API.csproj", "Vertical-Slice_Clean-Architecture.Presentation.API/"]
 COPY ["Vertical-Slice_Clean-Architecture.Infrastructure/Vertical-Slice_Clean-Architecture.Infrastructure.csproj", "Vertical-Slice_Clean-Architecture.Infrastructure/"]
 COPY ["Vertical-Slice_Clean-Architecture.Domain/Vertical-Slice_Clean-Architecture.Domain.csproj", "Vertical-Slice_Clean-Architecture.Domain/"]

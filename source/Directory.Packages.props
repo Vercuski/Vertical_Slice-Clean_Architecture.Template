@@ -1,0 +1,71 @@
+<Project>
+  <!--
+    Central Package Management (https://learn.microsoft.com/nuget/consume-packages/central-package-management):
+    every package version in the solution is set here, once. Projects list the packages they use
+    without a version. To add a package, add a PackageVersion here and a PackageReference in the project.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup Label="Build">
+    <PackageVersion Include="MinVer" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup Label="API">
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.4.4" />
+  </ItemGroup>
+  <ItemGroup Label="Data access">
+    <!--#if (HasEfCore) -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
+    <!--#endif -->
+    <!--#if (HasEfCore && HasSqlServer) -->
+    <PackageVersion Include="EFCore.BulkExtensions.SqlServer" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
+    <!--#endif -->
+    <!--#if (HasEfCore && HasPostgreSql) -->
+    <PackageVersion Include="EFCore.BulkExtensions.PostgreSql" Version="11.0.0" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <!--#endif -->
+    <!--#if (HasEfCore && HasMySql) -->
+    <PackageVersion Include="EFCore.BulkExtensions.MySql" Version="11.0.0" />
+    <PackageVersion Include="Microting.EntityFrameworkCore.MySql" Version="11.0.0" />
+    <!--#endif -->
+    <!--#if (HasDapper) -->
+    <PackageVersion Include="Dapper" Version="2.1.100" />
+    <!--#endif -->
+    <!--#if (HasDapper && HasSqlServer) -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <!--#endif -->
+    <!--#if (HasDapper && HasPostgreSql) -->
+    <PackageVersion Include="Npgsql" Version="11.0.0" />
+    <!--#endif -->
+    <!--#if (HasDapper && HasMySql) -->
+    <PackageVersion Include="MySqlConnector" Version="3.0.0" />
+    <!--#endif -->
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="NetArchTest.eNhancedEdition" Version="1.4.5" />
+    <PackageVersion Include="NUnit" Version="5.0.0" />
+    <PackageVersion Include="NUnit.Analyzers" Version="4.15.0" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
+    <!--#if (HasEfCore) -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
+    <!--#endif -->
+    <!--#if (HasSqlServer) -->
+    <PackageVersion Include="Testcontainers.MsSql" Version="4.17.0" />
+    <!--#endif -->
+    <!--#if (HasPostgreSql) -->
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
+    <!--#endif -->
+    <!--#if (HasMySql) -->
+    <PackageVersion Include="Testcontainers.MySql" Version="4.17.0" />
+    <!--#endif -->
+  </ItemGroup>
+</Project>
