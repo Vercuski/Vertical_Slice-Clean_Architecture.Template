@@ -190,6 +190,27 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
+### v3.0.1 — 2026-12-14
+
+Fixes and maintenance; no changes to a generated solution's application code.
+
+- **Fix: Dapper on SQL Server builds again.** Microsoft.Data.SqlClient 8.0.0 pulls in Microsoft.Bcl.Cryptography
+  10.0.15, which is flagged as vulnerable ([GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)).
+  Because NU1903 is treated as an error, those solutions failed to build. The Infrastructure project now pins
+  Microsoft.Bcl.Cryptography 11.0.1.
+- **Central Package Management.** Every package version now lives in `Directory.Packages.props`, both in the
+  template source and in generated solutions, limited to the packages the chosen options use. Projects reference
+  packages without a version. Package versions are unchanged, and the `Dockerfile` copies the new file before
+  restore.
+- **Architecture tests:** NetArchTest.Rules 1.3.2 (no release since 2021) → NetArchTest.eNhancedEdition 1.4.5, a
+  maintained fork with nearly the same API. Every rule is kept.
+- **Template package.** The package project targets `net11.0`, and the NuGet, template and documentation
+  descriptions now say .NET 11 (v3.0.0 still said .NET 10).
+- README: added the v3.0.0 release notes and `Directory.Packages.props` to the solution layout.
+
+**Upgrading a solution generated from v3.0.0:** with Dapper on SQL Server, add a `Microsoft.Bcl.Cryptography`
+11.0.1 reference to the Infrastructure project. Adopting Central Package Management is optional.
+
 ### v3.0.0 — 2026-12-09
 
 **Breaking:** the template and the solutions it generates now target .NET 11.
