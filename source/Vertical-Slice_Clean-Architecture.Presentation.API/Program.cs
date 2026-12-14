@@ -6,10 +6,17 @@ using System.Text.Json.Serialization;
 using Scalar.AspNetCore;
 using Vertical_Slice_Clean_Architecture.Infrastructure;
 using Vertical_Slice_Clean_Architecture.Presentation.API.Common;
+#if (IncludeAspire)
+using Vertical_Slice_Clean_Architecture.ServiceDefaults;
+#endif
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddInfrastructureRegistration();
+#if (IncludeAspire)
+// After AddInfrastructureRegistration(), which clears the logging providers registered before it.
+builder.AddServiceDefaults();
+#endif
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

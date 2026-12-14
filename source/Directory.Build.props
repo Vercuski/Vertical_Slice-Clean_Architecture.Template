@@ -60,11 +60,13 @@
       dotnet build source/Vertical-Slice_Clean-Architecture.slnx -p:TemplateDataAccess=Dapper -p:TemplateDatabase=PostgreSql
 
     TemplateDataAccess: EfCore | Dapper        TemplateDatabase: SqlServer | PostgreSql | MySql
+    TemplateAspire: true | false (the AppHost and ServiceDefaults projects always build; this sets the API's use of them)
   -->
   <PropertyGroup>
     <TemplateDataAccess Condition="'$(TemplateDataAccess)' == ''">EfCore</TemplateDataAccess>
     <TemplateDatabase Condition="'$(TemplateDatabase)' == ''">SqlServer</TemplateDatabase>
     <DefineConstants>$(DefineConstants);Has$(TemplateDataAccess);Has$(TemplateDatabase)</DefineConstants>
+    <DefineConstants Condition="'$(TemplateAspire)' != 'false'">$(DefineConstants);IncludeAspire</DefineConstants>
   </PropertyGroup>
   <Target Name="ValidateTemplateOptions" BeforeTargets="CoreCompile">
     <Error Condition="'$(TemplateDataAccess)' != 'EfCore' And '$(TemplateDataAccess)' != 'Dapper'"

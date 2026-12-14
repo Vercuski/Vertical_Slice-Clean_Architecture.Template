@@ -58,6 +58,18 @@ jobs:
             options: '--data-access Dapper --database PostgreSql'
           - case: dapper-mysql
             options: '--data-access Dapper --database MySql'
+          - case: aspire-efcore-sqlserver
+            options: '--aspire --data-access EfCore --database SqlServer'
+          - case: aspire-efcore-postgresql
+            options: '--aspire --data-access EfCore --database PostgreSql'
+          - case: aspire-efcore-mysql
+            options: '--aspire --data-access EfCore --database MySql'
+          - case: aspire-dapper-sqlserver
+            options: '--aspire --data-access Dapper --database SqlServer'
+          - case: aspire-dapper-postgresql
+            options: '--aspire --data-access Dapper --database PostgreSql'
+          - case: aspire-dapper-mysql
+            options: '--aspire --data-access Dapper --database MySql'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -80,3 +92,41 @@ jobs:
         # Invoked through bash so the check does not depend on the executable bit, which commits
         # made on Windows (core.fileMode=false) do not preserve.
         run: bash template/verify-template.sh ${{ matrix.case }} ${{ matrix.options }}
+
+  # Starts the generated AppHost for real, once per database engine.
+  aspire:
+    needs: pack
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: sqlserver
+            options: '--database SqlServer'
+          - case: postgresql
+            options: '--database PostgreSql'
+          - case: mysql
+            options: '--database MySql'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Download template package
+        uses: actions/download-artifact@v8
+        with:
+          name: template-package
+          path: artifacts
+
+      - name: Install template
+        run: dotnet new install artifacts/*.nupkg
+
+      - name: Install Aspire CLI
+        run: dotnet tool install --global Aspire.Cli --version 17.0.1
+
+      - name: Start ${{ matrix.case }}
+        run: bash template/smoke-aspire.sh ${{ matrix.case }} ${{ matrix.options }}

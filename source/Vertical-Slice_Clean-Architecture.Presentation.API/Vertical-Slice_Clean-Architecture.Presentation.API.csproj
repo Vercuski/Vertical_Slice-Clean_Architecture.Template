@@ -24,6 +24,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Vertical-Slice_Clean-Architecture.Domain\Vertical-Slice_Clean-Architecture.Domain.csproj" />
     <ProjectReference Include="..\Vertical-Slice_Clean-Architecture.Infrastructure\Vertical-Slice_Clean-Architecture.Infrastructure.csproj" />
+    <!--#if (IncludeAspire) -->
+    <ProjectReference Include="..\Vertical-Slice_Clean-Architecture.ServiceDefaults\Vertical-Slice_Clean-Architecture.ServiceDefaults.csproj" />
+    <!--#endif -->
   </ItemGroup>
 
 </Project>
