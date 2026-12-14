@@ -220,6 +220,38 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
+### v3.1.0 — 2026-12-14
+
+New opt-in [Aspire](https://aspire.dev) support. It is off by default, so a solution generated without `--aspire`
+is the same as with v3.0.1.
+
+- **`--aspire` option** (*Aspire* checkbox in Visual Studio) adds two projects:
+  - **AppHost** starts a database container for the chosen engine (with a data volume) and the API, waits for the
+    database, sets both connection strings and opens the Aspire dashboard. The API is health-checked through
+    `/health`. With EF Core on MySQL, the container runs with `--local-infile=ON` and the command connection adds
+    `AllowLoadLocalInfile=true`, so bulk inserts work. Its launch ports are generated per solution.
+  - **ServiceDefaults** with `AddServiceDefaults()`: OpenTelemetry logs (with scopes, so the correlation ID is kept),
+    metrics and traces (health probes are left out), plus service discovery and the standard resilience handler for
+    every `IHttpClientFactory` client. Telemetry is exported over OTLP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+- **API.** `Program.cs` calls `AddServiceDefaults()` after `AddInfrastructureRegistration()`, which clears the
+  logging providers registered before it. The `Dockerfile` copies the ServiceDefaults project before restore.
+- **Packages** (only with `--aspire`): Aspire.Hosting.AppHost, Aspire.Hosting.Dotnet and the engine's
+  Aspire.Hosting.SqlServer / PostgreSQL / MySql 17.0.1; Microsoft.Extensions.Http.Resilience and
+  Microsoft.Extensions.ServiceDiscovery 11.1.0; OpenTelemetry.Exporter.OpenTelemetryProtocol and
+  OpenTelemetry.Extensions.Hosting 1.22.0; OpenTelemetry.Instrumentation.AspNetCore, Http and Runtime 1.21.0. With
+  SQL Server, the AppHost also pins Microsoft.Bcl.Cryptography 11.0.1.
+- **Tests.** `ServiceDefaultsTests` checks that the API host logs to both the console and OpenTelemetry.
+- **Template development.** `source/` always builds the Aspire projects; `-p:TemplateAspire=false` builds the API
+  without them. `verify-template.sh` expects the Aspire projects only with `--aspire`, and the new
+  `smoke-aspire.sh` starts a generated AppHost in Docker and checks that the API becomes healthy and its telemetry
+  reaches the dashboard. The Template workflow runs every ORM/engine combination with and without Aspire, and the
+  smoke test for each engine.
+- README: added *Run with Aspire* and the `--aspire` option.
+
+**Upgrading:** nothing to change. To add Aspire to an existing solution, generate a new one with `--aspire` and the
+same options, then copy over the AppHost and ServiceDefaults projects, their `Directory.Packages.props` entries, the
+API's project reference and the `AddServiceDefaults()` call.
+
 ### v3.0.1 — 2026-12-14
 
 Fixes and maintenance; no changes to a generated solution's application code.
