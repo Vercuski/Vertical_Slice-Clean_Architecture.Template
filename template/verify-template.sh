@@ -86,10 +86,10 @@ PY
 
 # 6. build, zero warnings
 build_log=$(dotnet build "$NAME.slnx" -c Release 2>&1) || { echo "$build_log" | grep -E 'error|warning' | sort -u | head -20; fail "build failed"; }
-echo "$build_log" | grep -qE '^\s*0 Warning\(s\)' || { echo "$build_log" | grep -E 'warning' | sort -u | head -20; fail "build produced warnings"; }
+grep -qE '^\s*0 Warning\(s\)' <<<"$build_log" || { echo "$build_log" | grep -E 'warning' | sort -u | head -20; fail "build produced warnings"; }
 
 # 7. tests (the template ships no test project yet; this runs once one is added)
-if find . -name '*Tests.csproj' -not -path '*/bin/*' -not -path '*/obj/*' | grep -q .; then
+if [ -n "$(find . -name '*Tests.csproj' -not -path '*/bin/*' -not -path '*/obj/*')" ]; then
   test_log=$(dotnet test "$NAME.slnx" -c Release --no-build 2>&1) || { echo "$test_log" | grep -E 'Failed|error' | head -20; fail "tests failed"; }
   summary=$(echo "$test_log" | grep -E 'Passed!|Failed!' | sed -E 's/, Duration.*//; s/ +/ /g')
 else
@@ -144,7 +144,7 @@ EOF
   analyzer_log=$(dotnet build "$api" -c Release --no-incremental -p:TreatWarningsAsErrors=false 2>&1 || true)
   rm -f "$violations"
   for id in VBB1001 VBB1002 VBB1003 VBB1004 VBB1005 VBB1006; do
-    echo "$analyzer_log" | grep -qE "ArchitectureViolations\.cs\([0-9]+,[0-9]+\): warning $id" \
+    grep -qE "ArchitectureViolations\.cs\([0-9]+,[0-9]+\): warning $id" <<<"$analyzer_log" \
       || { echo "$analyzer_log" | grep -E 'VBB|error' | sort -u | head -20; fail "analyzers did not report $id for its deliberate violation"; }
   done
   unexpected=$(echo "$analyzer_log" | grep -E 'warning VBB[0-9]{4}' | grep -v 'ArchitectureViolations\.cs' | sort -u || true)
