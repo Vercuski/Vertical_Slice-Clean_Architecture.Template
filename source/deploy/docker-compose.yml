@@ -1,0 +1,111 @@
+# The API and its database on one Docker host, deployed by .github/workflows/pipeline.yml (see deploy/README.md).
+# The deployment writes a .env next to this file with API_IMAGE (the image just built, by its sha- tag), and the
+# environment's DEPLOY_ENV_FILE secret adds DB_PASSWORD and anything else below that you want to change.
+# To use a database you run elsewhere, remove the db services and set the two connection strings instead.
+services:
+  api:
+    image: ${API_IMAGE:?API_IMAGE is set by the deployment}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+#if (HasPostgreSql)
+      ConnectionStrings__QueryDbConnection: Host=db;Port=5432;Database=${DB_NAME:-app};Username=postgres;Password=${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE}
+      ConnectionStrings__CommandDbConnection: Host=db;Port=5432;Database=${DB_NAME:-app};Username=postgres;Password=${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE}
+#elseif (HasMySql)
+      ConnectionStrings__QueryDbConnection: Server=db;Port=3306;Database=${DB_NAME:-app};User ID=root;Password=${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE}
+#if (HasEfCore)
+      ConnectionStrings__CommandDbConnection: Server=db;Port=3306;Database=${DB_NAME:-app};User ID=root;Password=${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE};AllowLoadLocalInfile=true
+#else
+      ConnectionStrings__CommandDbConnection: Server=db;Port=3306;Database=${DB_NAME:-app};User ID=root;Password=${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE}
+#endif
+#else
+      ConnectionStrings__QueryDbConnection: Server=db;Database=${DB_NAME:-app};User ID=sa;Password=${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE};Encrypt=True;TrustServerCertificate=True
+      ConnectionStrings__CommandDbConnection: Server=db;Database=${DB_NAME:-app};User ID=sa;Password=${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE};Encrypt=True;TrustServerCertificate=True
+#endif
+    ports:
+      # The deployment checks http://localhost:8080/health; change health-url in the pipeline with this.
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+#if (HasSqlServer)
+      db-init:
+        condition: service_completed_successfully
+#else
+      db:
+        condition: service_healthy
+#endif
+
+#if (HasPostgreSql)
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE}
+      POSTGRES_DB: ${DB_NAME:-app}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username postgres --dbname \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+#elseif (HasMySql)
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+#if (HasEfCore)
+    # The bulk insert methods use MySqlBulkCopy, which needs local_infile on the server.
+    command: ["--local-infile=1"]
+#endif
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE}
+      MYSQL_DATABASE: ${DB_NAME:-app}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping --host localhost --user root --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+#else
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      # Express is free in production; set MSSQL_PID to your licensed edition (Standard, Enterprise) if you have one.
+      MSSQL_PID: ${MSSQL_PID:-Express}
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE}
+      SQLCMDPASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE}
+    volumes:
+      - db-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "localhost", "-U", "sa", "-b", "-Q", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  # SQL Server has no setting that creates a database, so this creates it once and exits.
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: "no"
+    environment:
+      SQLCMDPASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in DEPLOY_ENV_FILE}
+    entrypoint:
+      - /opt/mssql-tools18/bin/sqlcmd
+      - -C
+      - -S
+      - db
+      - -U
+      - sa
+      - -b
+      - -Q
+      - IF DB_ID(N'${DB_NAME:-app}') IS NULL CREATE DATABASE [${DB_NAME:-app}]
+    depends_on:
+      db:
+        condition: service_healthy
+#endif
+
+volumes:
+  db-data:

@@ -90,6 +90,25 @@
       "displayName": "Source generators and analyzers",
       "description": "Register the slices with code written at compile time by Vercuski.BuildingBlocks.Generators instead of assembly scanning at startup, and report architecture rule violations as you type with Vercuski.BuildingBlocks.Analyzers."
     },
+    "ci": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "none",
+      "displayName": "CI/CD",
+      "description": "Add a build and deployment pipeline.",
+      "choices": [
+        {
+          "choice": "none",
+          "displayName": "None",
+          "description": "No pipeline."
+        },
+        {
+          "choice": "github",
+          "displayName": "GitHub Actions",
+          "description": "A GitHub Actions pipeline using the Software Factory's reusable workflows (build, tests, coverage, audit, CodeQL, a scanned and attested image in GitHub Container Registry, and a Docker Compose deployment to staging and production with rollback), and a compose file for the API and its database."
+        }
+      ]
+    },
     "AppHostHttpsPort": {
       "type": "generated",
       "generator": "port",
@@ -200,6 +219,13 @@
           ]
         },
         {
+          "condition": "(ci != \"github\")",
+          "exclude": [
+            ".github/**",
+            "deploy/**"
+          ]
+        },
+        {
           "condition": "(SharedPackages)",
           "exclude": [
             "Vertical-Slice_Clean-Architecture.Domain/Abstractions/Entity.cs",
@@ -279,6 +305,30 @@
     }
   ],
   "SpecialCustomOperations": {
+    "deploy/docker-compose.yml": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "#if"
+            ],
+            "else": [
+              "#else"
+            ],
+            "elseif": [
+              "#elseif"
+            ],
+            "endif": [
+              "#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    },
     "**/Dockerfile": {
       "operations": [
         {

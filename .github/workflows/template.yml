@@ -110,6 +110,16 @@ jobs:
             options: '--source-generators --shared-packages --aspire --data-access EfCore --database SqlServer'
           - case: gen-shared-aspire-dapper-postgresql
             options: '--source-generators --shared-packages --aspire --data-access Dapper --database PostgreSql'
+          - case: ci-efcore-sqlserver
+            options: '--ci github --data-access EfCore --database SqlServer'
+          - case: ci-dapper-postgresql
+            options: '--ci github --data-access Dapper --database PostgreSql'
+          - case: ci-efcore-mysql
+            options: '--ci github --data-access EfCore --database MySql'
+          - case: ci-aspire-dapper-mysql
+            options: '--ci github --aspire --data-access Dapper --database MySql'
+          - case: ci-gen-shared-aspire-efcore-sqlserver
+            options: '--ci github --source-generators --shared-packages --aspire --data-access EfCore --database SqlServer'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -127,6 +137,13 @@ jobs:
 
       - name: Install template
         run: dotnet new install artifacts/*.nupkg
+
+      # The --ci github cases check the generated pipeline with actionlint.
+      - name: Install actionlint
+        if: contains(matrix.options, '--ci github')
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Verify ${{ matrix.case }}
         # Invoked through bash so the check does not depend on the executable bit, which commits
