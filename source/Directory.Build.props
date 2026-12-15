@@ -61,12 +61,14 @@
 
     TemplateDataAccess: EfCore | Dapper        TemplateDatabase: SqlServer | PostgreSql | MySql
     TemplateAspire: true | false (the AppHost and ServiceDefaults projects always build; this sets the API's use of them)
+    TemplateSharedPackages: false | true (true builds on the Vercuski.BuildingBlocks.* packages instead of the copied code)
   -->
   <PropertyGroup>
     <TemplateDataAccess Condition="'$(TemplateDataAccess)' == ''">EfCore</TemplateDataAccess>
     <TemplateDatabase Condition="'$(TemplateDatabase)' == ''">SqlServer</TemplateDatabase>
     <DefineConstants>$(DefineConstants);Has$(TemplateDataAccess);Has$(TemplateDatabase)</DefineConstants>
     <DefineConstants Condition="'$(TemplateAspire)' != 'false'">$(DefineConstants);IncludeAspire</DefineConstants>
+    <DefineConstants Condition="'$(TemplateSharedPackages)' == 'true'">$(DefineConstants);SharedPackages</DefineConstants>
   </PropertyGroup>
   <Target Name="ValidateTemplateOptions" BeforeTargets="CoreCompile">
     <Error Condition="'$(TemplateDataAccess)' != 'EfCore' And '$(TemplateDataAccess)' != 'Dapper'"

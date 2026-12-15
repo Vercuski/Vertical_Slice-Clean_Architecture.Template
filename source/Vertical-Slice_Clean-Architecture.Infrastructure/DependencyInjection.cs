@@ -5,10 +5,18 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System.Reflection;
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+using Vercuski.BuildingBlocks.AspNetCore.HealthChecks;
+using Vercuski.BuildingBlocks.AspNetCore.Versioning;
+#else
 using Vertical_Slice_Clean_Architecture.Infrastructure.Correlation;
 using Vertical_Slice_Clean_Architecture.Infrastructure.HealthChecks;
+#endif
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence;
+#if (!SharedPackages)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Versioning;
+#endif
 
 namespace Vertical_Slice_Clean_Architecture.Infrastructure;
 
@@ -39,11 +47,19 @@ public static class DependencyInjection
         app.MapHealthChecks("/health/live", new HealthCheckOptions
         {
             Predicate = _ => false,
+#if (SharedPackages)
+            ResponseWriter = HealthCheckResponseWriter.WriteAsync
+#else
             ResponseWriter = HealthCheckConfiguration.WriteResponse
+#endif
         });
         app.MapHealthChecks("/health", new HealthCheckOptions
         {
+#if (SharedPackages)
+            ResponseWriter = HealthCheckResponseWriter.WriteAsync
+#else
             ResponseWriter = HealthCheckConfiguration.WriteResponse
+#endif
         });
         return app;
     }
@@ -59,7 +75,11 @@ public static class DependencyInjection
     /// </remarks>
     public static WebApplication UseCorrelationIdMiddleware(this WebApplication app)
     {
+#if (SharedPackages)
+        app.UseCorrelationId();
+#else
         app.UseMiddleware<CorrelationIdMiddleware>();
+#endif
         return app;
     }
 
@@ -80,9 +100,15 @@ public static class DependencyInjection
     {
         builder.AddHealthChecksRegistration();
         builder.AddLoggingRegistration();
+#if (SharedPackages)
+        builder.Services.AddCorrelationId();
+        // Every project is versioned from the same git tags, so this assembly's version is the application's.
+        builder.Services.AddApplicationVersion(typeof(DependencyInjection).Assembly);
+#else
         builder.Services.AddSingleton<CorrelationIdAccessor>();
         builder.Services.AddSingleton(ApplicationVersion.Current);
         builder.Services.AddHostedService<ApplicationVersionLogger>();
+#endif
         builder.AddProblemDetailsRegistration();
         builder.AddPersistenceRegistration();
         return builder;
@@ -104,6 +130,10 @@ public static class DependencyInjection
     /// <returns>The same <paramref name="builder"/>, for chaining.</returns>
     private static IHostApplicationBuilder AddHealthChecksRegistration(this IHostApplicationBuilder builder)
     {
+#if (SharedPackages)
+        // The database check is registered with the connections, in AddPersistenceRegistration().
+        builder.Services.AddHealthChecks().AddChecksFromAssembly(Assembly.GetExecutingAssembly(), HealthCheckTimeout);
+#else
         var healthCheckBuilder = builder.Services.AddHealthChecks();
         foreach (var healthCheckType in Assembly.GetExecutingAssembly()
             .GetTypes().Where(type => !type.IsAbstract &&
@@ -116,6 +146,7 @@ public static class DependencyInjection
                 tags: null,
                 timeout: HealthCheckTimeout));
         }
+#endif
         return builder;
     }
 

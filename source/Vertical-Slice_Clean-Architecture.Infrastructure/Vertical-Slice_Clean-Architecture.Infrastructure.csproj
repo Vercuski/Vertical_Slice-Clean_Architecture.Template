@@ -61,6 +61,31 @@
     <!--#endif -->
   </ItemGroup>
 
+  <!--#if (SharedPackages) -->
+  <ItemGroup>
+    <PackageReference Include="Vercuski.BuildingBlocks.AspNetCore" />
+    <PackageReference Include="Vercuski.BuildingBlocks.Data" />
+  </ItemGroup>
+
+  <!--#endif -->
+  <!--#if (SharedPackages && HasDapper && HasSqlServer) -->
+  <ItemGroup>
+    <PackageReference Include="Vercuski.BuildingBlocks.Data.SqlServer" />
+  </ItemGroup>
+
+  <!--#endif -->
+  <!--#if (SharedPackages && HasDapper && HasPostgreSql) -->
+  <ItemGroup>
+    <PackageReference Include="Vercuski.BuildingBlocks.Data.PostgreSql" />
+  </ItemGroup>
+
+  <!--#endif -->
+  <!--#if (SharedPackages && HasDapper && HasMySql) -->
+  <ItemGroup>
+    <PackageReference Include="Vercuski.BuildingBlocks.Data.MySql" />
+  </ItemGroup>
+
+  <!--#endif -->
   <ItemGroup>
     <ProjectReference Include="..\Vertical-Slice_Clean-Architecture.Domain\Vertical-Slice_Clean-Architecture.Domain.csproj" />
   </ItemGroup>

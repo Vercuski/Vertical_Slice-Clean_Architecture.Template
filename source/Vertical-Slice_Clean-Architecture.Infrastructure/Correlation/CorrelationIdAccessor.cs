@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 namespace Vertical_Slice_Clean_Architecture.Infrastructure.Correlation;
 
 /// <summary>
@@ -40,3 +41,4 @@ public sealed class CorrelationIdAccessor
         Current.Value = correlationId;
     }
 }
+#endif

@@ -1,4 +1,8 @@
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.Domain;
+#else
 using Vertical_Slice_Clean_Architecture.Domain.Abstractions;
+#endif
 
 namespace Vertical_Slice_Clean_Architecture.Domain.Entities;
 
@@ -16,7 +20,11 @@ namespace Vertical_Slice_Clean_Architecture.Domain.Entities;
 /// Replace or rename this type when you build real features from the template.
 /// </para>
 /// </remarks>
+#if (SharedPackages)
+public sealed class SampleEntity : Entity<Guid>
+#else
 public sealed class SampleEntity : Entity
+#endif
 {
     /// <summary>
     /// The maximum length of <see cref="Name"/>, shared by the database mapping and request validation.

@@ -7,4 +7,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!--#if (SharedPackages) -->
+  <ItemGroup>
+    <PackageReference Include="Vercuski.BuildingBlocks.Domain" />
+  </ItemGroup>
+
+  <!--#endif -->
 </Project>

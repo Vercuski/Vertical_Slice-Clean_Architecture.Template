@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 #if (HasDapper)
 using Microsoft.Data.Sqlite;
 using System.Data.Common;
@@ -113,4 +114,5 @@ public class ConnectionFactoryTests
         }
     }
 }
+#endif
 #endif

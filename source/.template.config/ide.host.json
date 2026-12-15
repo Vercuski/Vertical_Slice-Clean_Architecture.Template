@@ -32,6 +32,16 @@
         "text": "Add an Aspire AppHost, which starts a database container and the API together with a dashboard, and shared service defaults (OpenTelemetry, service discovery, HTTP resilience). Needs Docker to run."
       },
       "isVisible": true
+    },
+    {
+      "id": "SharedPackages",
+      "name": {
+        "text": "Shared packages"
+      },
+      "description": {
+        "text": "Use the Vercuski.BuildingBlocks.* NuGet packages instead of a copy of the shared infrastructure code."
+      },
+      "isVisible": true
     }
   ]
 }

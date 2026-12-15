@@ -1,5 +1,10 @@
 using NetArchTest.Rules;
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.Domain;
+using Vertical_Slice_Clean_Architecture.Domain.Entities;
+#else
 using Vertical_Slice_Clean_Architecture.Domain.Abstractions;
+#endif
 using Vertical_Slice_Clean_Architecture.Presentation.API.Common;
 
 namespace Vertical_Slice_Clean_Architecture.Tests.ArchitectureTests;
@@ -68,7 +73,11 @@ public class SliceTests
     public void DomainEntities_Should_DeriveFromEntityAndBeSealed()
     {
         var result = Types.InAssembly(Layers.Domain)
+#if (SharedPackages)
+            .That().ResideInNamespace(typeof(SampleEntity).Namespace!)
+#else
             .That().ResideInNamespace(typeof(Entity).Namespace!.Replace(".Abstractions", ".Entities", StringComparison.Ordinal))
+#endif
             .Should().Inherit(typeof(Entity))
             .And().BeSealed()
             .GetResult();

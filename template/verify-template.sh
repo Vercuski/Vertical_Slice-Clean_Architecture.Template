@@ -35,7 +35,8 @@ if grep -rnE '^[[:space:]]*(//)?#(if|else|elseif|elif|endif)\b|<!--#(if|else|els
 fi
 
 # 2. identity leaks: every spelling of the source name (project, namespace and repository forms) and the author
-if grep -rniE 'vertical[-_]slice[-_]clean[-_]architecture|vercuski' . ; then
+# (Vercuski.BuildingBlocks package names are expected with --shared-packages.)
+if grep -rniE 'vertical[-_]slice[-_]clean[-_]architecture|vercuski' . | sed -E 's/Vercuski\.BuildingBlocks//g' | grep -iE 'vertical[-_]slice[-_]clean[-_]architecture|vercuski' ; then
   fail "template identity leaked into generated output"
 fi
 

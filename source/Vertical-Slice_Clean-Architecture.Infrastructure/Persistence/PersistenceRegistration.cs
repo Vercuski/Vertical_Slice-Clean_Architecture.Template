@@ -6,14 +6,28 @@ using Microsoft.Extensions.Hosting;
 #if (HasEfCore)
 using Microsoft.Extensions.Options;
 #endif
-#if (HasDapper)
+#if (HasDapper && !SharedPackages)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.ConnectionFactory;
 #endif
 #if (HasEfCore)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Contexts;
 #endif
+#if (!SharedPackages)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Options;
+#endif
+#if (!SharedPackages || HasEfCore)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Providers;
+#endif
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.Data;
+#endif
+#if (SharedPackages && HasDapper && HasSqlServer)
+using Vercuski.BuildingBlocks.Data.SqlServer;
+#elif (SharedPackages && HasDapper && HasPostgreSql)
+using Vercuski.BuildingBlocks.Data.PostgreSql;
+#elif (SharedPackages && HasDapper && HasMySql)
+using Vercuski.BuildingBlocks.Data.MySql;
+#endif
 
 namespace Vertical_Slice_Clean_Architecture.Infrastructure.Persistence;
 
@@ -45,12 +59,31 @@ internal static class PersistenceRegistration
     /// </remarks>
     internal static IHostApplicationBuilder AddPersistenceRegistration(this IHostApplicationBuilder builder)
     {
+#if (!SharedPackages)
         builder.Services.AddOptions<ConnectionStringOptions>()
             .Bind(builder.Configuration.GetSection(new ConnectionStringOptions().Section))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+#endif
         // The engine this solution was generated for.
+#if (SharedPackages && HasEfCore)
+#if (HasPostgreSql)
+        IEfCoreDatabaseProvider databaseProvider = new PostgreSqlDatabaseProvider();
+#elif (HasMySql)
+        IEfCoreDatabaseProvider databaseProvider = MySqlDatabaseProvider.FromConfiguration(builder.Configuration);
+#else
+        IEfCoreDatabaseProvider databaseProvider = new SqlServerDatabaseProvider();
+#endif
+#elif (SharedPackages)
+#if (HasPostgreSql)
+        IDatabaseProvider databaseProvider = new PostgreSqlDatabaseProvider();
+#elif (HasMySql)
+        IDatabaseProvider databaseProvider = new MySqlDatabaseProvider();
+#else
+        IDatabaseProvider databaseProvider = new SqlServerDatabaseProvider();
+#endif
+#else
 #if (HasPostgreSql)
         IDatabaseProvider databaseProvider = new PostgreSqlDatabaseProvider();
 #elif (HasMySql && HasEfCore)
@@ -60,7 +93,17 @@ internal static class PersistenceRegistration
 #else
         IDatabaseProvider databaseProvider = new SqlServerDatabaseProvider();
 #endif
+#endif
+#if (SharedPackages)
+        builder.Services.AddSingleton<IDatabaseProvider>(databaseProvider);
+
+        // The connection strings (validated when the host starts), the read and write connection
+        // factories, and a health check that opens a connection to each database.
+        builder.Services.AddReadWriteDatabase(builder.Configuration, databaseProvider);
+        builder.Services.AddHealthChecks().AddReadWriteDatabase("DatabaseHealthCheck");
+#else
         builder.Services.AddSingleton(databaseProvider);
+#endif
 #if (HasEfCore)
 
         builder.Services.AddDbContext<CommandDbContext>((serviceProvider, options) =>
@@ -73,7 +116,7 @@ internal static class PersistenceRegistration
         builder.Services.AddScoped<ICommandDbContext>(serviceProvider => serviceProvider.GetRequiredService<CommandDbContext>());
         builder.Services.AddScoped<IQueryDbContext>(serviceProvider => serviceProvider.GetRequiredService<QueryDbContext>());
 #endif
-#if (HasDapper)
+#if (HasDapper && !SharedPackages)
 
         builder.Services.AddSingleton<IDbReadOnlyConnectionFactory, DbReadOnlyConnectionFactory>();
         builder.Services.AddSingleton<IDbWriteConnectionFactory, DbWriteConnectionFactory>();
@@ -96,8 +139,13 @@ internal static class PersistenceRegistration
         IHostApplicationBuilder builder,
         IServiceProvider serviceProvider,
         DbContextOptionsBuilder options,
+#if (SharedPackages)
+        IEfCoreDatabaseProvider databaseProvider,
+        Func<ConnectionStringOptions, string> selectConnectionString)
+#else
         IDatabaseProvider databaseProvider,
         Func<ConnectionStringOptions, string> selectConnectionString)
+#endif
     {
         var connectionStrings = serviceProvider.GetRequiredService<IOptions<ConnectionStringOptions>>().Value;
         databaseProvider.ConfigureEfCore(options, selectConnectionString(connectionStrings));

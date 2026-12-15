@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 #if (HasDapper)
 using System.Data;
 
@@ -15,4 +16,5 @@ public interface IDbReadOnlyConnectionFactory
     /// <returns>A new connection.</returns>
     IDbConnection CreateConnection();
 }
+#endif
 #endif

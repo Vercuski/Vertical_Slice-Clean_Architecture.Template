@@ -1,3 +1,4 @@
+#if (!SharedPackages || HasEfCore)
 #if (HasEfCore)
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -34,11 +35,23 @@ public class DatabaseProviderTests
     public void Name_Should_NameTheEngine()
     {
 #if (HasPostgreSql)
+#if (SharedPackages)
+        Assert.That(CreateProvider().Platform, Is.EqualTo("PostgreSQL"));
+#else
         Assert.That(CreateProvider().Name, Is.EqualTo("PostgreSQL"));
+#endif
 #elif (HasMySql)
+#if (SharedPackages)
+        Assert.That(CreateProvider().Platform, Is.EqualTo("MySQL"));
+#else
         Assert.That(CreateProvider().Name, Is.EqualTo("MySQL"));
+#endif
+#else
+#if (SharedPackages)
+        Assert.That(CreateProvider().Platform, Is.EqualTo("MSSQL"));
 #else
         Assert.That(CreateProvider().Name, Is.EqualTo("SQL Server"));
+#endif
 #endif
     }
 
@@ -101,7 +114,11 @@ public class DatabaseProviderTests
     {
         var provider = MySqlDatabaseProvider.FromConfiguration(Configuration(version));
 
+#if (SharedPackages)
+        Assert.That(provider.Platform, Is.EqualTo("MySQL"));
+#else
         Assert.That(provider.Name, Is.EqualTo("MySQL"));
+#endif
     }
 
     /// <summary>
@@ -157,7 +174,11 @@ public class DatabaseProviderTests
     /// Creates the provider for this solution's engine.
     /// </summary>
     /// <returns>The provider.</returns>
+#if (SharedPackages)
+    private static IEfCoreDatabaseProvider CreateProvider()
+#else
     private static IDatabaseProvider CreateProvider()
+#endif
     {
 #if (HasPostgreSql)
         return new PostgreSqlDatabaseProvider();
@@ -170,3 +191,4 @@ public class DatabaseProviderTests
 #endif
     }
 }
+#endif

@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿#if (!SharedPackages)
+using System.Reflection;
 
 namespace Vertical_Slice_Clean_Architecture.Infrastructure.Versioning;
 
@@ -98,3 +99,4 @@ public sealed class ApplicationVersion
         return SemanticVersion;
     }
 }
+#endif

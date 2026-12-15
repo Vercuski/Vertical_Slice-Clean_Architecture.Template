@@ -70,6 +70,30 @@ jobs:
             options: '--aspire --data-access Dapper --database PostgreSql'
           - case: aspire-dapper-mysql
             options: '--aspire --data-access Dapper --database MySql'
+          - case: shared-efcore-sqlserver
+            options: '--shared-packages --data-access EfCore --database SqlServer'
+          - case: shared-efcore-postgresql
+            options: '--shared-packages --data-access EfCore --database PostgreSql'
+          - case: shared-efcore-mysql
+            options: '--shared-packages --data-access EfCore --database MySql'
+          - case: shared-dapper-sqlserver
+            options: '--shared-packages --data-access Dapper --database SqlServer'
+          - case: shared-dapper-postgresql
+            options: '--shared-packages --data-access Dapper --database PostgreSql'
+          - case: shared-dapper-mysql
+            options: '--shared-packages --data-access Dapper --database MySql'
+          - case: shared-aspire-efcore-sqlserver
+            options: '--shared-packages --aspire --data-access EfCore --database SqlServer'
+          - case: shared-aspire-efcore-postgresql
+            options: '--shared-packages --aspire --data-access EfCore --database PostgreSql'
+          - case: shared-aspire-efcore-mysql
+            options: '--shared-packages --aspire --data-access EfCore --database MySql'
+          - case: shared-aspire-dapper-sqlserver
+            options: '--shared-packages --aspire --data-access Dapper --database SqlServer'
+          - case: shared-aspire-dapper-postgresql
+            options: '--shared-packages --aspire --data-access Dapper --database PostgreSql'
+          - case: shared-aspire-dapper-mysql
+            options: '--shared-packages --aspire --data-access Dapper --database MySql'
     steps:
       - name: Checkout
         uses: actions/checkout@v7

@@ -1,6 +1,11 @@
 using System.Reflection;
+#if (SharedPackages)
+using Vertical_Slice_Clean_Architecture.Domain.Entities;
+using Vertical_Slice_Clean_Architecture.Infrastructure;
+#else
 using Vertical_Slice_Clean_Architecture.Domain.Abstractions;
 using Vertical_Slice_Clean_Architecture.Infrastructure.Correlation;
+#endif
 using Vertical_Slice_Clean_Architecture.Presentation.API.Common;
 
 namespace Vertical_Slice_Clean_Architecture.Tests.ArchitectureTests;
@@ -13,12 +18,20 @@ internal static class Layers
     /// <summary>
     /// The Domain assembly: entities and domain abstractions.
     /// </summary>
+#if (SharedPackages)
+    public static readonly Assembly Domain = typeof(SampleEntity).Assembly;
+#else
     public static readonly Assembly Domain = typeof(Entity).Assembly;
+#endif
 
     /// <summary>
     /// The Infrastructure assembly: persistence and cross-cutting services.
     /// </summary>
+#if (SharedPackages)
+    public static readonly Assembly Infrastructure = typeof(DependencyInjection).Assembly;
+#else
     public static readonly Assembly Infrastructure = typeof(CorrelationIdAccessor).Assembly;
+#endif
 
     /// <summary>
     /// The API assembly: the composition root and the feature slices.

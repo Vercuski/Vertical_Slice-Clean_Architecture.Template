@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using System.Buffers;
@@ -88,3 +89,4 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next)
             && !value.AsSpan().ContainsAnyExcept(AllowedCharacters);
     }
 }
+#endif

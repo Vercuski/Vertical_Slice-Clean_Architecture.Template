@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿#if (!SharedPackages)
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using System.Text;
 using System.Text.Json;
@@ -84,3 +85,4 @@ public class HealthCheckConfiguration
             Encoding.UTF8.GetString(memoryStream.ToArray()), context.RequestAborted);
     }
 }
+#endif

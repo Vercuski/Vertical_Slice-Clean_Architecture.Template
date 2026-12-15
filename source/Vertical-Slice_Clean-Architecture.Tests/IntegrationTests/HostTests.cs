@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+#else
 using Vertical_Slice_Clean_Architecture.Infrastructure.Correlation;
+#endif
 using Vertical_Slice_Clean_Architecture.Tests.Support;
 
 namespace Vertical_Slice_Clean_Architecture.Tests.IntegrationTests;

@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 #if (HasEfCore)
 using Microsoft.EntityFrameworkCore;
 #endif
@@ -42,3 +43,4 @@ public interface IDatabaseProvider
     /// <returns>A new connection. The caller owns it and must dispose it.</returns>
     DbConnection CreateConnection(string connectionString);
 }
+#endif

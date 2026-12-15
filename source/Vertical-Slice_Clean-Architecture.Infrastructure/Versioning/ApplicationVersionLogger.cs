@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Hosting;
+﻿#if (!SharedPackages)
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Vertical_Slice_Clean_Architecture.Infrastructure.Versioning;
@@ -41,3 +42,4 @@ internal sealed class ApplicationVersionLogger(
         return Task.CompletedTask;
     }
 }
+#endif
