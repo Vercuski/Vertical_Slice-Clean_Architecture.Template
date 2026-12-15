@@ -90,7 +90,7 @@ On Windows, `Drop_and_Recreate_Template.ps1` uninstalls any previous version, pa
 
 **Visual Studio:** *File → New → Project*, search for **Vertical Slice + Clean Architecture Solution**,
 and pick the ORM, the database engine and whether to add Aspire, use the shared packages or the source generators
-and analyzers on the *Additional information* page.
+and analyzers, and add the CI/CD pipeline on the *Additional information* page.
 
 **Command line:**
 
@@ -296,23 +296,36 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### Unreleased
+### v3.4.0 — 2026-12-15
 
-New opt-in `--ci github` option, and a template tooling fix. With `--ci none` (the default) a generated solution is
-the same as with v3.3.0.
+New opt-in `--ci github` option, and a template tooling fix. It is off by default (`--ci none`), so a solution
+generated without it is the same as with v3.3.0.
 
 - **`--ci` option** (`none` or `github`; *CI/CD* in Visual Studio) adds `.github/workflows/pipeline.yml`,
-  `deploy/docker-compose.yml` and `deploy/README.md`. See [CI/CD pipeline](#cicd-pipeline).
+  `deploy/docker-compose.yml` and `deploy/README.md`, built on the
+  [Software Factory](https://github.com/Vercuski/SoftwareFactory)'s reusable workflows. See
+  [CI/CD pipeline](#cicd-pipeline).
+- **Pipeline.** Every pull request and push builds with warnings as errors, runs the architecture tests and all
+  tests with coverage, audits the NuGet packages and runs CodeQL, then builds an image of the API with an SBOM and a
+  Trivy scan. `main` deploys to staging; a `v*` tag deploys to staging and, after approval, to production. Every
+  `uses:` line pins the same factory release, `v1.0.0`.
+- **Deployment.** `deploy/docker-compose.yml` runs the API on port 8080 with its database in a Docker volume. With
+  SQL Server, a one-shot container creates the database, and the server runs the Express edition unless `MSSQL_PID`
+  names another one.
 - **Template development.** `verify-template.sh` also checks the generated pipeline with actionlint (that it calls
   only the factory's workflows, at one release, and waits for a health path the app maps) and runs
   `docker compose config` on the compose file; the `Template` workflow adds five `--ci github` combinations.
-
 - **Fix: `verify-template.sh` no longer reports false failures.** Under `set -o pipefail`, `echo "$log" | grep -q`
   could fail even when the text was found: `grep -q` exits on its first match, `echo` then gets `SIGPIPE` writing a
   large build log, and the pipeline reports failure. That made the `--source-generators` check report
   "analyzers did not report VBB1007" on `main` although the diagnostic was in the build output. The zero-warnings
   and analyzer checks now use here-strings, and the test-project check tests `find`'s output directly, so each
   check depends only on `grep`'s result.
+- README: added *CI/CD pipeline* and the `--ci` option.
+
+**Upgrading:** nothing to change. To add the pipeline to an existing solution, generate a new one with `--ci github`
+and the same options, copy over `.github/workflows/pipeline.yml` and the `deploy/` folder, and set up the GitHub
+environments, secrets and hosts that `deploy/README.md` lists.
 
 ### v3.3.0 — 2026-12-15
 
