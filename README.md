@@ -57,6 +57,10 @@ MyCompany.MyProduct/
 - **Container.** A multi-stage `Dockerfile` for the API.
 - **Aspire (optional).** `--aspire` adds an [Aspire](https://aspire.dev) AppHost that starts the database and the
   API with one command, and a dashboard for their logs, traces and metrics. See [Run with Aspire](#run-with-aspire).
+- **Shared packages (optional).** `--shared-packages` takes the correlation ID, versioning, health check response,
+  read/write connection and `Entity` code from the
+  [Vercuski.BuildingBlocks.*](https://www.nuget.org/packages?q=Vercuski.BuildingBlocks) NuGet packages instead of
+  copying it into the solution. See [Shared packages](#shared-packages).
 
 ## Install
 
@@ -80,7 +84,8 @@ On Windows, `Drop_and_Recreate_Template.ps1` uninstalls any previous version, pa
 ## Create a solution
 
 **Visual Studio:** *File → New → Project*, search for **Vertical Slice + Clean Architecture Solution**,
-and pick the ORM, the database engine and whether to add Aspire on the *Additional information* page.
+and pick the ORM, the database engine and whether to add Aspire or use the shared packages on the *Additional
+information* page.
 
 **Command line:**
 
@@ -88,8 +93,26 @@ and pick the ORM, the database engine and whether to add Aspire on the *Addition
 dotnet new vsca -n MyCompany.MyProduct                                        # EF Core on SQL Server
 dotnet new vsca -n MyCompany.MyProduct --data-access Dapper --database PostgreSql
 dotnet new vsca -n MyCompany.MyProduct --aspire                               # with an Aspire AppHost
+dotnet new vsca -n MyCompany.MyProduct --shared-packages                      # with the Vercuski.BuildingBlocks.* packages
 dotnet new vsca --help                                                        # all options
 ```
+
+### Shared packages
+
+By default a generated solution contains all of its code. With `--shared-packages` the cross-cutting code that every
+solution repeats comes from NuGet instead, so a fix there reaches every solution through a package update:
+
+| Package | Replaces |
+|---------|----------|
+| Vercuski.BuildingBlocks.Domain | `Entity` and `IEntity` (`SampleEntity` derives from `Entity<Guid>`) |
+| Vercuski.BuildingBlocks.AspNetCore | the correlation ID accessor and middleware, `ApplicationVersion` and its startup log, the `/health` response writer and the health check scan |
+| Vercuski.BuildingBlocks.Data | `ConnectionStringOptions`, the read and write connection factories and the database health check |
+| Vercuski.BuildingBlocks.Data.SqlServer / PostgreSql / MySql | the Dapper database provider for the chosen engine |
+
+With EF Core the engine's provider stays in the solution, because the packages contain no EF Core code: it
+implements `IEfCoreDatabaseProvider`, which adds `ConfigureEfCore` to the package's `IDatabaseProvider`. Their unit
+tests are in the packages' repository, so the solution's own tests cover how it uses them. Health check names,
+response fields and configuration keys are the same either way.
 
 ## Run the generated solution
 
@@ -186,6 +209,7 @@ dotnet test source/Vertical-Slice_Clean-Architecture.slnx -p:TemplateDataAccess=
 ```
 
 The Aspire projects always build from `source/`; add `-p:TemplateAspire=false` to build the API without them.
+Add `-p:TemplateSharedPackages=true` to build on the Vercuski.BuildingBlocks.* packages, as `--shared-packages` does.
 
 `template/verify-template.sh <case> [dotnet new options]` generates a solution from the installed template and
 checks it: no template directives or template names left behind, the solution matches the projects on disk
@@ -198,7 +222,7 @@ Docker, and checks that the API becomes healthy and its telemetry reaches the da
 | Workflow | Runs on | What it does |
 |----------|---------|--------------|
 | **Build** (`build.yml`) | push / PR to `main`, `v*` tags | Builds and tests `source/`, builds the Docker image, and on `main` tags the next release (see below). |
-| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, and `smoke-aspire.sh` for each engine. |
+| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, each of those again with `--shared-packages`, and `smoke-aspire.sh` for each engine. |
 | **Documentation** (`docs.yml`) | push to `main` | Generates Markdown API docs with DocFX and publishes them to [RepoDocumentation](https://github.com/Vercuski/RepoDocumentation). |
 
 ### Versioning and releases
@@ -219,6 +243,18 @@ Docker builds have no git history, so pass the version in: `docker build source 
 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
+
+### Unreleased
+
+New opt-in `--shared-packages` option. It is off by default, so a solution generated without it is the same as with
+v3.1.0.
+
+- **`--shared-packages` option** (*Shared packages* checkbox in Visual Studio) references
+  Vercuski.BuildingBlocks.Domain, AspNetCore and Data 0.1.0, plus the engine's Data.SqlServer / PostgreSql / MySql
+  package with Dapper, and leaves out the code they replace and its unit tests. See [Shared packages](#shared-packages).
+- **Template development.** `-p:TemplateSharedPackages=true` builds `source/` on the packages. `verify-template.sh`
+  accepts the `Vercuski.BuildingBlocks` package names in generated output, and the Template workflow runs every
+  ORM/engine combination with the option on, with and without Aspire.
 
 ### v3.1.0 — 2026-12-14
 

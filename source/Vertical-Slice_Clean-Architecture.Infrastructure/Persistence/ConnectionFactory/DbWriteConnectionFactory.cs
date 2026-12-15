@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 #if (HasDapper)
 using Microsoft.Extensions.Options;
 using System.Data;
@@ -27,4 +28,5 @@ internal sealed class DbWriteConnectionFactory(
         return databaseProvider.CreateConnection(_connectionString);
     }
 }
+#endif
 #endif

@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 using Microsoft.Data.Sqlite;
 #if (HasEfCore)
 using Microsoft.EntityFrameworkCore;
@@ -275,3 +276,4 @@ public class DatabaseHealthCheckTests
         }
     }
 }
+#endif

@@ -10,16 +10,35 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Vertical_Slice_Clean_Architecture.Infrastructure;
+#if (!SharedPackages)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Correlation;
-#if (HasDapper)
+#endif
+#if (HasDapper && !SharedPackages)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.ConnectionFactory;
 #endif
 #if (HasEfCore)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Contexts;
 #endif
+#if (!SharedPackages)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Options;
+#endif
+#if (!SharedPackages || HasEfCore)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Providers;
+#endif
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+using Vercuski.BuildingBlocks.AspNetCore.Versioning;
+using Vercuski.BuildingBlocks.Data;
+#else
 using Vertical_Slice_Clean_Architecture.Infrastructure.Versioning;
+#endif
+#if (SharedPackages && HasDapper && HasSqlServer)
+using Vercuski.BuildingBlocks.Data.SqlServer;
+#elif (SharedPackages && HasDapper && HasPostgreSql)
+using Vercuski.BuildingBlocks.Data.PostgreSql;
+#elif (SharedPackages && HasDapper && HasMySql)
+using Vercuski.BuildingBlocks.Data.MySql;
+#endif
 
 namespace Vertical_Slice_Clean_Architecture.Tests.UnitTests;
 
@@ -53,8 +72,15 @@ public class InfrastructureRegistrationTests
             Assert.That(
                 host.Services.GetRequiredService<CorrelationIdAccessor>(),
                 Is.SameAs(host.Services.GetRequiredService<CorrelationIdAccessor>()));
+#if (SharedPackages)
+            Assert.That(
+                host.Services.GetRequiredService<ApplicationVersion>().InformationalVersion,
+                Is.EqualTo(ApplicationVersion.FromAssembly(typeof(DependencyInjection).Assembly).InformationalVersion));
+            Assert.That(host.Services.GetServices<IHostedService>().Select(service => service.GetType().Name), Has.Member("ApplicationVersionLogger"));
+#else
             Assert.That(host.Services.GetRequiredService<ApplicationVersion>(), Is.SameAs(ApplicationVersion.Current));
             Assert.That(host.Services.GetServices<IHostedService>().Select(service => service.GetType()), Has.Member(typeof(ApplicationVersionLogger)));
+#endif
         }
     }
 
@@ -74,7 +100,11 @@ public class InfrastructureRegistrationTests
         {
             Assert.That(registration, Is.Not.Null);
             Assert.That(registration?.Timeout, Is.EqualTo(TimeSpan.FromSeconds(5)));
+#if (SharedPackages)
+            Assert.That(registration?.Factory(host.Services).GetType().Name, Is.EqualTo("ReadWriteDatabaseHealthCheck"));
+#else
             Assert.That(registration?.Factory(host.Services).GetType().Name, Is.EqualTo("DatabaseHealthCheck"));
+#endif
         }
     }
 
@@ -121,7 +151,9 @@ public class InfrastructureRegistrationTests
         {
             Assert.That(options.QueryDbConnection, Is.EqualTo(QueryConnection));
             Assert.That(options.CommandDbConnection, Is.EqualTo(CommandConnection));
+#if (!SharedPackages)
             Assert.That(options.Section, Is.EqualTo("ConnectionStrings"));
+#endif
         }
     }
 

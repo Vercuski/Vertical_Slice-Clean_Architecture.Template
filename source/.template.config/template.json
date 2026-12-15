@@ -76,6 +76,13 @@
       "displayName": "Aspire",
       "description": "Include an Aspire AppHost, which starts a database container and the API together with a dashboard, and a ServiceDefaults project (OpenTelemetry, service discovery, HTTP resilience). Running the AppHost needs Docker."
     },
+    "SharedPackages": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Shared packages",
+      "description": "Use the Vercuski.BuildingBlocks.* NuGet packages for correlation IDs, versioning, health checks, read and write connections and the Entity base class, instead of a copy of that code in the solution."
+    },
     "AppHostHttpsPort": {
       "type": "generated",
       "generator": "port",
@@ -177,6 +184,43 @@
             "Vertical-Slice_Clean-Architecture.AppHost/**",
             "Vertical-Slice_Clean-Architecture.ServiceDefaults/**",
             "Vertical-Slice_Clean-Architecture.Tests/IntegrationTests/ServiceDefaultsTests.cs"
+          ]
+        },
+        {
+          "condition": "(SharedPackages)",
+          "exclude": [
+            "Vertical-Slice_Clean-Architecture.Domain/Abstractions/Entity.cs",
+            "Vertical-Slice_Clean-Architecture.Domain/Abstractions/IEntity.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Correlation/CorrelationIdAccessor.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Correlation/CorrelationIdMiddleware.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Versioning/ApplicationVersion.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Versioning/ApplicationVersionLogger.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/HealthChecks/DatabaseHealthCheck.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/HealthChecks/HealthCheckConfiguration.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/ConnectionFactory/DbReadOnlyConnectionFactory.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/ConnectionFactory/DbWriteConnectionFactory.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/ConnectionFactory/IDbReadOnlyConnectionFactory.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/ConnectionFactory/IDbWriteConnectionFactory.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/Options/ConnectionStringOptions.cs",
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/Providers/IDatabaseProvider.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/ApplicationVersionTests.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/CorrelationIdMiddlewareTests.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/DatabaseHealthCheckTests.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/HealthCheckConfigurationTests.cs",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/ConnectionFactoryTests.cs"
+          ]
+        },
+        {
+          "condition": "(!SharedPackages || !HasEfCore)",
+          "exclude": [
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/Providers/IEfCoreDatabaseProvider.cs"
+          ]
+        },
+        {
+          "condition": "(SharedPackages && HasDapper)",
+          "exclude": [
+            "Vertical-Slice_Clean-Architecture.Infrastructure/Persistence/Providers/**",
+            "Vertical-Slice_Clean-Architecture.Tests/UnitTests/DatabaseProviderTests.cs"
           ]
         },
         {

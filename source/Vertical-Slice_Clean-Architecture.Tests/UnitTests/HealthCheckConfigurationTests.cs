@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using System.Text.Json;
@@ -93,3 +94,4 @@ public class HealthCheckConfigurationTests
         return (context.Response.ContentType, document.RootElement.Clone());
     }
 }
+#endif

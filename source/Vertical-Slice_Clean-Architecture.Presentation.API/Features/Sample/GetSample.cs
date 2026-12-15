@@ -7,7 +7,11 @@ using Microsoft.EntityFrameworkCore;
 #endif
 using Vertical_Slice_Clean_Architecture.Domain.Entities;
 #if (HasDapper)
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.Data;
+#else
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.ConnectionFactory;
+#endif
 #endif
 #if (HasEfCore)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Contexts;

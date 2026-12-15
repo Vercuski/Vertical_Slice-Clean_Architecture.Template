@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 using System.ComponentModel.DataAnnotations;
 using Vertical_Slice_Clean_Architecture.Domain.Abstractions;
 
@@ -29,3 +30,4 @@ public sealed record ConnectionStringOptions : IBaseOptionsConfig
     /// <inheritdoc />
     public string Section => "ConnectionStrings";
 }
+#endif

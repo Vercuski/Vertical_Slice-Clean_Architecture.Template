@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -120,3 +121,4 @@ internal sealed class DatabaseHealthCheck(
         }
     }
 }
+#endif

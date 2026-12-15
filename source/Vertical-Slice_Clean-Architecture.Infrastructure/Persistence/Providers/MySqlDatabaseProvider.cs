@@ -1,3 +1,4 @@
+#if (!SharedPackages || HasEfCore)
 #if (HasMySql)
 #if (HasEfCore)
 using Microsoft.EntityFrameworkCore;
@@ -21,9 +22,17 @@ namespace Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Providers
 /// auto-detected, because <c>ServerVersion.AutoDetect</c> opens a database connection just to
 /// configure a context.
 /// </param>
+#if (SharedPackages)
+internal sealed class MySqlDatabaseProvider(ServerVersion serverVersion) : IEfCoreDatabaseProvider
+#else
 internal sealed class MySqlDatabaseProvider(ServerVersion serverVersion) : IDatabaseProvider
+#endif
+#else
+#if (SharedPackages)
+internal sealed class MySqlDatabaseProvider : IEfCoreDatabaseProvider
 #else
 internal sealed class MySqlDatabaseProvider : IDatabaseProvider
+#endif
 #endif
 {
 #if (HasEfCore)
@@ -34,8 +43,13 @@ internal sealed class MySqlDatabaseProvider : IDatabaseProvider
     public const string ServerVersionConfigurationKey = "Database:MySqlServerVersion";
 
 #endif
+#if (SharedPackages)
+    /// <inheritdoc />
+    public string Platform => "MySQL";
+#else
     /// <inheritdoc />
     public string Name => "MySQL";
+#endif
 #if (HasEfCore)
 
     /// <summary>
@@ -78,4 +92,5 @@ internal sealed class MySqlDatabaseProvider : IDatabaseProvider
         return new MySqlConnection(connectionString);
     }
 }
+#endif
 #endif

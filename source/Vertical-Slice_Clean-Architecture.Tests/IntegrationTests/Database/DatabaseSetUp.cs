@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 #if (HasEfCore)
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Contexts;
+#elif (SharedPackages)
+using Vercuski.BuildingBlocks.Data;
 #else
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Providers;
 #endif

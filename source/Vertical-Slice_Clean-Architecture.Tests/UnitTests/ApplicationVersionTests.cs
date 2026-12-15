@@ -1,3 +1,4 @@
+#if (!SharedPackages)
 using System.Reflection;
 using System.Reflection.Emit;
 using Vertical_Slice_Clean_Architecture.Infrastructure.Versioning;
@@ -123,3 +124,4 @@ public class ApplicationVersionTests
         }
     }
 }
+#endif

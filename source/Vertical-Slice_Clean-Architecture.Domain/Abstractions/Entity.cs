@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿#if (!SharedPackages)
+using System.Diagnostics.CodeAnalysis;
 
 namespace Vertical_Slice_Clean_Architecture.Domain.Abstractions;
 
@@ -23,3 +24,4 @@ public abstract class Entity : IEntity
     /// </summary>
     public Guid Id { get; protected set; }
 }
+#endif

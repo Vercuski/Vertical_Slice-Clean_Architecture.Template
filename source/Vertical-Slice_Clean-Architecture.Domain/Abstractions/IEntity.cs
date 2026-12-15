@@ -1,4 +1,5 @@
-﻿namespace Vertical_Slice_Clean_Architecture.Domain.Abstractions;
+﻿#if (!SharedPackages)
+namespace Vertical_Slice_Clean_Architecture.Domain.Abstractions;
 
 /// <summary>
 /// Marker interface that identifies a type as a domain entity.
@@ -10,3 +11,4 @@
 public interface IEntity
 {
 }
+#endif
