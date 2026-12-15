@@ -244,7 +244,7 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### Unreleased
+### v3.2.0 — 2026-12-15
 
 New opt-in `--shared-packages` option. It is off by default, so a solution generated without it is the same as with
 v3.1.0.
@@ -255,6 +255,20 @@ v3.1.0.
 - **Template development.** `-p:TemplateSharedPackages=true` builds `source/` on the packages. `verify-template.sh`
   accepts the `Vercuski.BuildingBlocks` package names in generated output, and the Template workflow runs every
   ORM/engine combination with the option on, with and without Aspire.
+- **EF Core with shared packages.** The engine's provider stays in the solution and implements the new
+  `IEfCoreDatabaseProvider`, which adds `ConfigureEfCore` to the package's `IDatabaseProvider`. With Dapper, the
+  engine's provider comes from its Data.* package instead.
+- **Unchanged behavior.** Health check names, `/health` response fields and configuration keys are the same with or
+  without the option.
+- **Tests.** With the option, the architecture tests find the Domain and Infrastructure assemblies through
+  `SampleEntity` and `DependencyInjection`, and the registration and provider tests check the package types
+  (`ApplicationVersion`, `ApplicationVersionLogger`, the read/write database health check). Unit tests for the code
+  the packages replace are left out of the generated solution; they live in the packages' repository.
+- README: added *Shared packages* and the `--shared-packages` option.
+
+**Upgrading:** nothing to change. To move an existing solution onto the packages, generate a new one with
+`--shared-packages` and the same options, then copy over its `Directory.Packages.props` entries and package
+references, delete the files they replace, and update the `using` directives.
 
 ### v3.1.0 — 2026-12-14
 
