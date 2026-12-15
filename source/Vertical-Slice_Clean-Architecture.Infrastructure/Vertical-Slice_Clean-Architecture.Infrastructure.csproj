@@ -99,4 +99,11 @@
     <InternalsVisibleTo Include="Vertical-Slice_Clean-Architecture.Tests" />
   </ItemGroup>
 
+  <!--#if (SourceGenerators) -->
+  <ItemGroup>
+    <!-- Architecture rules as you type; configured in .editorconfig. -->
+    <PackageReference Include="Vercuski.BuildingBlocks.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!--#endif -->
 </Project>

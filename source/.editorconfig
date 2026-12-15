@@ -1,0 +1,9 @@
+# Architecture rules for the Vercuski.BuildingBlocks.Analyzers package, which reports them as you type (its
+# readme links to every rule and setting). The architecture tests check the same rules, and dependencies the
+# analyzers cannot see, against the compiled assemblies.
+[*.cs]
+# Dependencies point inwards: Domain, then Infrastructure, then Presentation.
+vbb_layers = Domain > Infrastructure > Presentation
+vbb_forbidden_namespaces = Domain: Microsoft.EntityFrameworkCore | Dapper | Microsoft.AspNetCore
+# The defaults already match this template: slices under Features, sealed endpoints, handlers, validators and
+# entities, and the Endpoint, Handler and Validator name suffixes.

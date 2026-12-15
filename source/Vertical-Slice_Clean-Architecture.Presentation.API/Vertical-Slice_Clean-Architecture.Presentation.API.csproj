@@ -29,4 +29,13 @@
     <!--#endif -->
   </ItemGroup>
 
+  <!--#if (SourceGenerators) -->
+  <ItemGroup>
+    <!-- Architecture rules as you type; configured in .editorconfig. -->
+    <PackageReference Include="Vercuski.BuildingBlocks.Analyzers" PrivateAssets="all" />
+    <!-- Writes AddSlices at compile time (see Common/SliceInfrastructure.cs). -->
+    <PackageReference Include="Vercuski.BuildingBlocks.Generators" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!--#endif -->
 </Project>

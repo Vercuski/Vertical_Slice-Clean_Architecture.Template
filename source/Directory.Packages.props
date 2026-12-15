@@ -64,6 +64,12 @@
     <!--#endif -->
   </ItemGroup>
   <!--#endif -->
+  <!--#if (SourceGenerators) -->
+  <ItemGroup Label="Source generators and analyzers">
+    <PackageVersion Include="Vercuski.BuildingBlocks.Analyzers" Version="0.2.0" />
+    <PackageVersion Include="Vercuski.BuildingBlocks.Generators" Version="0.2.0" />
+  </ItemGroup>
+  <!--#endif -->
   <!--#if (IncludeAspire) -->
   <ItemGroup Label="Aspire">
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />

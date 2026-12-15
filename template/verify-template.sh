@@ -8,6 +8,7 @@
 #   5. generated JSON parses strictly
 #   6. the solution builds with zero warnings (TreatWarningsAsErrors comes from Directory.Build.props)
 #   7. all generated tests pass (when the solution contains a test project)
+#   8. with --source-generators, the analyzers report deliberate violations of each architecture rule
 #
 # Usage: verify-template.sh <case-name> [dotnet new options...]
 #   e.g. verify-template.sh defaults
@@ -93,6 +94,62 @@ if find . -name '*Tests.csproj' -not -path '*/bin/*' -not -path '*/obj/*' | grep
   summary=$(echo "$test_log" | grep -E 'Passed!|Failed!' | sed -E 's/, Duration.*//; s/ +/ /g')
 else
   summary="(no test project)"
+fi
+
+# 8. analyzers: plant one violation of each rule in the API project, build it, and require every diagnostic
+if grep -qs '^vbb_layers' .editorconfig; then
+  api=$(find . -name '*.Presentation.API.csproj' -not -path '*/bin/*' -not -path '*/obj/*' | head -1)
+  api_dir=$(dirname "$api")
+  ns=$(sed -n 's/^namespace \(.*\)\.Presentation\.API\.Common;.*/\1/p' "$api_dir/Common/SliceInfrastructure.cs" | tr -d '\r')
+  violations="$api_dir/Features/ArchitectureViolations.cs"
+  cat > "$violations" <<EOF
+// Deliberate architecture violations, written and removed by verify-template.sh.
+namespace $ns.Domain.Leaks
+{
+    public static class Leak
+    {
+        public static object Outward() => new $ns.Presentation.API.Features.First.Worker();
+        public static object Web(Microsoft.AspNetCore.Http.HttpContext context) => context;
+    }
+}
+
+namespace $ns.Presentation.API.Features.First
+{
+    using $ns.Presentation.API.Common;
+
+    public class Endpoint : IEndpoint
+    {
+        public void MapEndpoint(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder app) { }
+    }
+
+    public sealed class Worker : ISliceHandler { }
+}
+
+namespace $ns.Presentation.API.Features.Second
+{
+    public static class Uses
+    {
+        public static object Other() => new First.Worker();
+    }
+}
+
+namespace $ns.Presentation.API.Common
+{
+    public sealed class LooseEndpoint : IEndpoint
+    {
+        public void MapEndpoint(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder app) { }
+    }
+}
+EOF
+  analyzer_log=$(dotnet build "$api" -c Release --no-incremental -p:TreatWarningsAsErrors=false 2>&1 || true)
+  rm -f "$violations"
+  for id in VBB1001 VBB1002 VBB1003 VBB1004 VBB1005 VBB1006; do
+    echo "$analyzer_log" | grep -qE "ArchitectureViolations\.cs\([0-9]+,[0-9]+\): warning $id" \
+      || { echo "$analyzer_log" | grep -E 'VBB|error' | sort -u | head -20; fail "analyzers did not report $id for its deliberate violation"; }
+  done
+  unexpected=$(echo "$analyzer_log" | grep -E 'warning VBB[0-9]{4}' | grep -v 'ArchitectureViolations\.cs' | sort -u || true)
+  [ -z "$unexpected" ] || { echo "$unexpected"; fail "analyzers reported violations in the generated code itself"; }
+  summary="$summary; analyzers reported all 6 planted violations"
 fi
 
 echo "PASS [$CASE] $(echo "$sln_projects" | wc -l | tr -d ' ') projects; $summary"

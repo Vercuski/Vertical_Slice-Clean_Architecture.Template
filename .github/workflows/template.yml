@@ -94,6 +94,22 @@ jobs:
             options: '--shared-packages --aspire --data-access Dapper --database PostgreSql'
           - case: shared-aspire-dapper-mysql
             options: '--shared-packages --aspire --data-access Dapper --database MySql'
+          - case: gen-efcore-sqlserver
+            options: '--source-generators --data-access EfCore --database SqlServer'
+          - case: gen-dapper-postgresql
+            options: '--source-generators --data-access Dapper --database PostgreSql'
+          - case: gen-aspire-efcore-mysql
+            options: '--source-generators --aspire --data-access EfCore --database MySql'
+          - case: gen-aspire-dapper-sqlserver
+            options: '--source-generators --aspire --data-access Dapper --database SqlServer'
+          - case: gen-shared-efcore-postgresql
+            options: '--source-generators --shared-packages --data-access EfCore --database PostgreSql'
+          - case: gen-shared-dapper-mysql
+            options: '--source-generators --shared-packages --data-access Dapper --database MySql'
+          - case: gen-shared-aspire-efcore-sqlserver
+            options: '--source-generators --shared-packages --aspire --data-access EfCore --database SqlServer'
+          - case: gen-shared-aspire-dapper-postgresql
+            options: '--source-generators --shared-packages --aspire --data-access Dapper --database PostgreSql'
     steps:
       - name: Checkout
         uses: actions/checkout@v7

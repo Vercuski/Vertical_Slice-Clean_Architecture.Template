@@ -13,4 +13,11 @@
   </ItemGroup>
 
   <!--#endif -->
+  <!--#if (SourceGenerators) -->
+  <ItemGroup>
+    <!-- Architecture rules as you type; configured in .editorconfig. -->
+    <PackageReference Include="Vercuski.BuildingBlocks.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!--#endif -->
 </Project>

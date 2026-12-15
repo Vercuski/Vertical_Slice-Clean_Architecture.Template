@@ -42,6 +42,16 @@
         "text": "Use the Vercuski.BuildingBlocks.* NuGet packages instead of a copy of the shared infrastructure code."
       },
       "isVisible": true
+    },
+    {
+      "id": "SourceGenerators",
+      "name": {
+        "text": "Source generators and analyzers"
+      },
+      "description": {
+        "text": "Register the slices with code written at compile time instead of assembly scanning, and report architecture rule violations as you type."
+      },
+      "isVisible": true
     }
   ]
 }
