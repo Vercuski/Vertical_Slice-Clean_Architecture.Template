@@ -64,6 +64,8 @@ MyCompany.MyProduct/
 - **Source generators and analyzers (optional).** `--source-generators` writes the `AddSlices` registrations at
   compile time instead of scanning the assembly at startup, and reports architecture rule violations in the IDE as
   you type. See [Source generators and analyzers](#source-generators-and-analyzers).
+- **CI/CD pipeline (optional).** `--ci github` adds a GitHub Actions pipeline and a Docker Compose deployment. See
+  [CI/CD pipeline](#cicd-pipeline).
 
 ## Install
 
@@ -98,6 +100,7 @@ dotnet new vsca -n MyCompany.MyProduct --data-access Dapper --database PostgreSq
 dotnet new vsca -n MyCompany.MyProduct --aspire                               # with an Aspire AppHost
 dotnet new vsca -n MyCompany.MyProduct --shared-packages                      # with the Vercuski.BuildingBlocks.* packages
 dotnet new vsca -n MyCompany.MyProduct --source-generators                    # with compile-time registration and analyzers
+dotnet new vsca -n MyCompany.MyProduct --ci github                            # with a GitHub Actions pipeline and deployment
 dotnet new vsca --help                                                        # all options
 ```
 
@@ -138,6 +141,27 @@ output:
 The architecture tests stay. They check the same rules against the compiled assemblies, which also covers
 dependencies the analyzers do not see, such as a project or package reference that no code uses yet, and they run
 in CI whatever the IDE shows.
+
+### CI/CD pipeline
+
+`--ci github` (off by default; `--ci none` generates exactly what earlier versions did) adds a build and
+deployment pipeline that calls the [Software Factory](https://github.com/Vercuski/SoftwareFactory)'s reusable
+GitHub Actions workflows:
+
+- **`.github/workflows/pipeline.yml`**: every pull request and push builds with warnings as errors, runs the
+  architecture tests and all tests with a coverage report, audits the NuGet packages for known vulnerabilities, runs
+  CodeQL, and builds an image of the API with `dotnet publish -t:PublishContainer`, with an SBOM and a Trivy
+  scan. A push to `main` also pushes the image to GitHub Container Registry with provenance attestations and deploys
+  it to **staging**; a `v*` tag deploys to staging and then, once a reviewer approves, to **production**. Every
+  `uses:` line pins the same factory release (`v1.0.0`), as the comment at the top of the file says.
+- **`deploy/docker-compose.yml`**: the app on port 8080 with its database (SQL Server, PostgreSQL or MySQL, whichever was generated) in a Docker volume. The
+  deployment copies it to a Docker host over SSH, waits for `/health`, and starts the previous version again if it
+  does not become healthy.
+- **`deploy/README.md`**: the GitHub environments, secrets and hosts to set up before the first deployment.
+
+The generated solution still only needs nuget.org: the factory is only referenced by the workflow's `uses:` lines.
+See the factory's [delivery pipeline](https://github.com/Vercuski/SoftwareFactory/blob/main/docs/delivery-pipeline.md)
+for what each workflow does and how to set up a host.
 
 ## Run the generated solution
 
@@ -250,7 +274,7 @@ Docker, and checks that the API becomes healthy and its telemetry reaches the da
 | Workflow | Runs on | What it does |
 |----------|---------|--------------|
 | **Build** (`build.yml`) | push / PR to `main`, `v*` tags | Builds and tests `source/`, builds the Docker image, and on `main` tags the next release (see below). |
-| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, each of those again with `--shared-packages`, eight combinations with `--source-generators`, and `smoke-aspire.sh` for each engine. |
+| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, each of those again with `--shared-packages`, eight combinations with `--source-generators`, five with `--ci github`, and `smoke-aspire.sh` for each engine. |
 | **Documentation** (`docs.yml`) | push to `main` | Generates Markdown API docs with DocFX and publishes them to [RepoDocumentation](https://github.com/Vercuski/RepoDocumentation). |
 
 ### Versioning and releases
@@ -274,7 +298,14 @@ Release notes for each tagged version, newest first. Every version is published 
 
 ### Unreleased
 
-Template tooling fix; no changes to a generated solution.
+New opt-in `--ci github` option, and a template tooling fix. With `--ci none` (the default) a generated solution is
+the same as with v3.3.0.
+
+- **`--ci` option** (`none` or `github`; *CI/CD* in Visual Studio) adds `.github/workflows/pipeline.yml`,
+  `deploy/docker-compose.yml` and `deploy/README.md`. See [CI/CD pipeline](#cicd-pipeline).
+- **Template development.** `verify-template.sh` also checks the generated pipeline with actionlint (that it calls
+  only the factory's workflows, at one release, and waits for a health path the app maps) and runs
+  `docker compose config` on the compose file; the `Template` workflow adds five `--ci github` combinations.
 
 - **Fix: `verify-template.sh` no longer reports false failures.** Under `set -o pipefail`, `echo "$log" | grep -q`
   could fail even when the text was found: `grep -q` exits on its first match, `echo` then gets `SIGPIPE` writing a

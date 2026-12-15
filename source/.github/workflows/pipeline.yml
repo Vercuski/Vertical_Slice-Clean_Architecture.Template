@@ -1,0 +1,83 @@
+# Build, test, package and deploy this service with the Software Factory's reusable workflows
+# (https://github.com/Vercuski/SoftwareFactory/blob/main/docs/delivery-pipeline.md).
+#
+#   pull request  -> build, architecture tests, tests with coverage, package audit, CodeQL, and an image built
+#                    and scanned (nothing is pushed or deployed)
+#   push to main  -> the same, then the image is pushed to GitHub Container Registry and deployed to staging
+#   tag v1.2.3    -> the same, deployed to staging, then to production once a reviewer approves
+#
+# Before the first deployment, create the staging and production environments with their secrets, and set up the
+# Docker hosts: see deploy/README.md.
+#
+# FACTORY VERSION: every `uses:` line below pins the same factory release, v1.0.0. GitHub does not allow a
+# variable there, so change them all together when you move to a newer release.
+name: Pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    uses: Vercuski/SoftwareFactory/.github/workflows/dotnet-ci.yml@v1.0.0
+    # with:
+    #   codeql: false   # CodeQL needs GitHub Advanced Security on a private repository
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+
+  container:
+    needs: ci
+    uses: Vercuski/SoftwareFactory/.github/workflows/container.yml@v1.0.0
+    with:
+      project: Vertical-Slice_Clean-Architecture.Presentation.API/Vertical-Slice_Clean-Architecture.Presentation.API.csproj
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+
+  deploy-staging:
+    needs: container
+    if: needs.container.outputs.pushed == 'true'
+    uses: Vercuski/SoftwareFactory/.github/workflows/deploy-compose.yml@v1.0.0
+    with:
+      environment: staging
+      image-tag: ${{ needs.container.outputs.tag }}
+      compose-file: deploy/docker-compose.yml
+      env: |
+        API_IMAGE=${{ needs.container.outputs.image }}:{tag}
+      # The API's port on the host (API_PORT in deploy/docker-compose.yml). /health includes the database check.
+      health-url: http://localhost:8080/health
+      health-timeout: 180
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: read
+
+  deploy-production:
+    needs: [container, deploy-staging]
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: Vercuski/SoftwareFactory/.github/workflows/deploy-compose.yml@v1.0.0
+    with:
+      environment: production
+      image-tag: ${{ needs.container.outputs.tag }}
+      compose-file: deploy/docker-compose.yml
+      env: |
+        API_IMAGE=${{ needs.container.outputs.image }}:{tag}
+      health-url: http://localhost:8080/health
+      health-timeout: 180
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: read

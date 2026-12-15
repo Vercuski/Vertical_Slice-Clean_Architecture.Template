@@ -20,6 +20,10 @@
     "SourceGenerators": {
       "longName": "source-generators",
       "shortName": ""
+    },
+    "ci": {
+      "longName": "ci",
+      "shortName": ""
     }
   }
 }
