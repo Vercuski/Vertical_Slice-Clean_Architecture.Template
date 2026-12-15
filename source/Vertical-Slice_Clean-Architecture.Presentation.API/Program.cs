@@ -26,7 +26,11 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // Every handler, endpoint and validator in the assembly.
+#if (SourceGenerators)
+builder.Services.AddSlices();
+#else
 builder.Services.AddSlices(typeof(Program).Assembly);
+#endif
 
 var app = builder.Build();
 

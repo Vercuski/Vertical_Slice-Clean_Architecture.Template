@@ -83,6 +83,13 @@
       "displayName": "Shared packages",
       "description": "Use the Vercuski.BuildingBlocks.* NuGet packages for correlation IDs, versioning, health checks, read and write connections and the Entity base class, instead of a copy of that code in the solution."
     },
+    "SourceGenerators": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Source generators and analyzers",
+      "description": "Register the slices with code written at compile time by Vercuski.BuildingBlocks.Generators instead of assembly scanning at startup, and report architecture rule violations as you type with Vercuski.BuildingBlocks.Analyzers."
+    },
     "AppHostHttpsPort": {
       "type": "generated",
       "generator": "port",
@@ -184,6 +191,12 @@
             "Vertical-Slice_Clean-Architecture.AppHost/**",
             "Vertical-Slice_Clean-Architecture.ServiceDefaults/**",
             "Vertical-Slice_Clean-Architecture.Tests/IntegrationTests/ServiceDefaultsTests.cs"
+          ]
+        },
+        {
+          "condition": "(!SourceGenerators)",
+          "exclude": [
+            ".editorconfig"
           ]
         },
         {

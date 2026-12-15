@@ -61,6 +61,9 @@ MyCompany.MyProduct/
   read/write connection and `Entity` code from the
   [Vercuski.BuildingBlocks.*](https://www.nuget.org/packages?q=Vercuski.BuildingBlocks) NuGet packages instead of
   copying it into the solution. See [Shared packages](#shared-packages).
+- **Source generators and analyzers (optional).** `--source-generators` writes the `AddSlices` registrations at
+  compile time instead of scanning the assembly at startup, and reports architecture rule violations in the IDE as
+  you type. See [Source generators and analyzers](#source-generators-and-analyzers).
 
 ## Install
 
@@ -84,8 +87,8 @@ On Windows, `Drop_and_Recreate_Template.ps1` uninstalls any previous version, pa
 ## Create a solution
 
 **Visual Studio:** *File → New → Project*, search for **Vertical Slice + Clean Architecture Solution**,
-and pick the ORM, the database engine and whether to add Aspire or use the shared packages on the *Additional
-information* page.
+and pick the ORM, the database engine and whether to add Aspire, use the shared packages or the source generators
+and analyzers on the *Additional information* page.
 
 **Command line:**
 
@@ -94,6 +97,7 @@ dotnet new vsca -n MyCompany.MyProduct                                        # 
 dotnet new vsca -n MyCompany.MyProduct --data-access Dapper --database PostgreSql
 dotnet new vsca -n MyCompany.MyProduct --aspire                               # with an Aspire AppHost
 dotnet new vsca -n MyCompany.MyProduct --shared-packages                      # with the Vercuski.BuildingBlocks.* packages
+dotnet new vsca -n MyCompany.MyProduct --source-generators                    # with compile-time registration and analyzers
 dotnet new vsca --help                                                        # all options
 ```
 
@@ -113,6 +117,27 @@ With EF Core the engine's provider stays in the solution, because the packages c
 implements `IEfCoreDatabaseProvider`, which adds `ConfigureEfCore` to the package's `IDatabaseProvider`. Their unit
 tests are in the packages' repository, so the solution's own tests cover how it uses them. Health check names,
 response fields and configuration keys are the same either way.
+
+### Source generators and analyzers
+
+With `--source-generators` the solution references two development-only packages, which add nothing to its build
+output:
+
+- **[Vercuski.BuildingBlocks.Generators](https://www.nuget.org/packages/Vercuski.BuildingBlocks.Generators)** writes
+  the body of `AddSlices` at compile time: one registration for each handler (scoped), endpoint (singleton) and
+  FluentValidation validator in the API project. Nothing is scanned by reflection at startup, a new slice is picked
+  up as soon as it compiles, and the registrations can be read in the IDE (*Dependencies → Analyzers*). `AddSlices`
+  takes no assembly any more: `builder.Services.AddSlices()`.
+- **[Vercuski.BuildingBlocks.Analyzers](https://www.nuget.org/packages/Vercuski.BuildingBlocks.Analyzers)** reports
+  architecture rule violations as warnings while you type, which `TreatWarningsAsErrors` turns into build errors:
+  an inner layer using an outer one, the Domain using EF Core, Dapper or ASP.NET Core, one slice using another,
+  and endpoints, handlers, validators and entities that are not sealed or not named `…Endpoint`, `…Handler` and
+  `…Validator` (with code fixes for the last two). The rules are set in the solution's `.editorconfig`; the
+  [rule reference](https://github.com/Vercuski/SoftwareFactory/blob/main/docs/generators-analyzers.md) lists every rule and setting.
+
+The architecture tests stay. They check the same rules against the compiled assemblies, which also covers
+dependencies the analyzers do not see, such as a project or package reference that no code uses yet, and they run
+in CI whatever the IDE shows.
 
 ## Run the generated solution
 
@@ -209,11 +234,14 @@ dotnet test source/Vertical-Slice_Clean-Architecture.slnx -p:TemplateDataAccess=
 ```
 
 The Aspire projects always build from `source/`; add `-p:TemplateAspire=false` to build the API without them.
-Add `-p:TemplateSharedPackages=true` to build on the Vercuski.BuildingBlocks.* packages, as `--shared-packages` does.
+Add `-p:TemplateSharedPackages=true` to build on the Vercuski.BuildingBlocks.* packages, as `--shared-packages` does,
+and `-p:TemplateSourceGenerators=true` to build with the source generator and analyzers, as `--source-generators` does.
 
 `template/verify-template.sh <case> [dotnet new options]` generates a solution from the installed template and
 checks it: no template directives or template names left behind, the solution matches the projects on disk
-and in `source/`, the JSON is valid, it builds with zero warnings, and its tests pass.
+and in `source/`, the JSON is valid, it builds with zero warnings, and its tests pass. With `--source-generators`
+it also adds a file with one deliberate violation of each architecture rule to the API project and checks that the
+analyzers report every one of them, and nothing in the generated code itself.
 `template/smoke-aspire.sh <case> [dotnet new options]` generates a solution with `--aspire`, starts its AppHost in
 Docker, and checks that the API becomes healthy and its telemetry reaches the dashboard.
 
@@ -222,7 +250,7 @@ Docker, and checks that the API becomes healthy and its telemetry reaches the da
 | Workflow | Runs on | What it does |
 |----------|---------|--------------|
 | **Build** (`build.yml`) | push / PR to `main`, `v*` tags | Builds and tests `source/`, builds the Docker image, and on `main` tags the next release (see below). |
-| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, each of those again with `--shared-packages`, and `smoke-aspire.sh` for each engine. |
+| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, each of those again with `--shared-packages`, eight combinations with `--source-generators`, and `smoke-aspire.sh` for each engine. |
 | **Documentation** (`docs.yml`) | push to `main` | Generates Markdown API docs with DocFX and publishes them to [RepoDocumentation](https://github.com/Vercuski/RepoDocumentation). |
 
 ### Versioning and releases
@@ -243,6 +271,28 @@ Docker builds have no git history, so pass the version in: `docker build source 
 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
+
+### v3.3.0 — unreleased
+
+New opt-in `--source-generators` option. It is off by default, so a solution generated without it is the same as
+with v3.2.0.
+
+- **`--source-generators` option** (*Source generators and analyzers* checkbox in Visual Studio) references
+  Vercuski.BuildingBlocks.Generators and Vercuski.BuildingBlocks.Analyzers 0.2.0, both development-only. See
+  [Source generators and analyzers](#source-generators-and-analyzers).
+- **Compile-time registration.** `SliceRegistration` becomes `partial`, and `AddSlices()` is written by the
+  generator from three `[RegisterImplementations]` attributes instead of scanning the assembly. The registrations
+  are the same: handlers scoped under their own type, endpoints as singleton `IEndpoint`s, validators scoped.
+- **Analyzers.** A new `.editorconfig` sets the layer order (`Domain > Infrastructure > Presentation`) and the
+  namespaces the Domain must not use; the other rules use the analyzers' defaults, which match this template.
+- **Architecture tests** are unchanged and still run.
+- **Template development.** `-p:TemplateSourceGenerators=true` builds `source/` with the option on.
+  `verify-template.sh` checks that the analyzers report a planted violation of each rule, and the Template
+  workflow runs eight combinations with the option on, with Aspire and with `--shared-packages`.
+
+**Upgrading:** nothing to change. To adopt the option in an existing solution, generate a new one with
+`--source-generators` and the same options, then copy over its `.editorconfig`, `Directory.Packages.props` entries,
+package references and `SliceInfrastructure.cs`, and call `AddSlices()` without an assembly.
 
 ### v3.2.0 — 2026-12-15
 

@@ -24,7 +24,11 @@ public class SliceInfrastructureTests
     {
         var services = new ServiceCollection();
 
+#if (SourceGenerators)
+        services.AddSlices();
+#else
         services.AddSlices(typeof(Program).Assembly);
+#endif
 
         var endpoints = services.Where(d => d.ServiceType == typeof(IEndpoint)).ToList();
         using (Assert.EnterMultipleScope())

@@ -1,9 +1,15 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+#if (!SourceGenerators)
 using Microsoft.Extensions.DependencyInjection.Extensions;
+#endif
 using Microsoft.Extensions.Options;
+#if (SourceGenerators)
+using Vercuski.BuildingBlocks.Generators;
+#else
 using System.Reflection;
+#endif
 
 namespace Vertical_Slice_Clean_Architecture.Presentation.API.Common;
 
@@ -32,11 +38,41 @@ public interface IEndpoint
 /// </remarks>
 public interface ISliceHandler;
 
+#if (SourceGenerators)
+/// <summary>
+/// Extension methods that register and map vertical slices. The registrations are written at compile time by
+/// the Vercuski.BuildingBlocks.Generators source generator, so nothing is scanned at startup.
+/// </summary>
+public static partial class SliceRegistration
+#else
 /// <summary>
 /// Extension methods that discover, register and map vertical slices by assembly scanning.
 /// </summary>
 public static class SliceRegistration
+#endif
 {
+#if (SourceGenerators)
+    /// <summary>
+    /// Registers every slice component in this assembly. The source generator writes the body at compile time,
+    /// one registration per class, so a new slice is picked up as soon as it compiles.
+    /// </summary>
+    /// <param name="services">The service collection to add registrations to.</param>
+    /// <returns>The same <paramref name="services"/> instance, for chaining.</returns>
+    /// <remarks>
+    /// Only concrete, non-generic classes are considered:
+    /// <list type="bullet">
+    ///   <item><description>Each <see cref="ISliceHandler"/> is registered as a scoped service under its concrete type.</description></item>
+    ///   <item><description>Each <see cref="IEndpoint"/> is registered as a singleton <see cref="IEndpoint"/>, once each.</description></item>
+    ///   <item><description>Each FluentValidation validator, including internal ones, is registered as a scoped <see cref="IValidator{T}"/>.</description></item>
+    /// </list>
+    /// Calling it more than once adds nothing twice.
+    /// </remarks>
+    [RegisterImplementations(typeof(ISliceHandler), AsSelf = true)]
+    [RegisterImplementations(typeof(IEndpoint), Lifetime = RegistrationLifetime.Singleton)]
+    [RegisterImplementations(typeof(IValidator<>))]
+    public static partial IServiceCollection AddSlices(this IServiceCollection services);
+
+#else
     /// <summary>
     /// Scans <paramref name="assembly"/> and registers every slice component it finds.
     /// </summary>
@@ -73,6 +109,7 @@ public static class SliceRegistration
         return services;
     }
 
+#endif
     /// <summary>
     /// Resolves every registered <see cref="IEndpoint"/> and calls <see cref="IEndpoint.MapEndpoint"/> on it.
     /// </summary>
