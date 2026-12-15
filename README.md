@@ -272,7 +272,18 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### v3.3.0 — unreleased
+### Unreleased
+
+Template tooling fix; no changes to a generated solution.
+
+- **Fix: `verify-template.sh` no longer reports false failures.** Under `set -o pipefail`, `echo "$log" | grep -q`
+  could fail even when the text was found: `grep -q` exits on its first match, `echo` then gets `SIGPIPE` writing a
+  large build log, and the pipeline reports failure. That made the `--source-generators` check report
+  "analyzers did not report VBB1007" on `main` although the diagnostic was in the build output. The zero-warnings
+  and analyzer checks now use here-strings, and the test-project check tests `find`'s output directly, so each
+  check depends only on `grep`'s result.
+
+### v3.3.0 — 2026-12-15
 
 New opt-in `--source-generators` option. It is off by default, so a solution generated without it is the same as
 with v3.2.0.
