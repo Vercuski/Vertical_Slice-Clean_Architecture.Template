@@ -316,12 +316,25 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### Unreleased (patch)
+### v3.5.1 — 2026-12-16
+
+Bug fix release. No template options changed; a solution generated with the same options differs from v3.5.0 only
+in `DatabaseHealthCheck` and its tests.
 
 - **Database health check:** a connection string the driver rejects (malformed, or an unknown keyword) now
   counts as unreachable, like any other failure except the timeout, so `/health` answers 503 with its normal body
   instead of failing with a 500. A unit test and a host test cover it. With `--shared-packages` the check comes
   from `Vercuski.BuildingBlocks.Data`, which gets the same fix in its next release.
+- **CI: Docker Hub mirror.** The `Build` and `Template` workflows point the runner's Docker daemon at
+  `mirror.gcr.io` (Docker Hub stays the fallback), so the verify matrix and the Aspire smoke jobs no longer fail on
+  Docker Hub's anonymous pull limit (429) when pulling the Testcontainers and Aspire database images.
+- README: added the v3.5.1 release notes.
+
+**Upgrading a solution generated from v3.5.0 or earlier** (without `--shared-packages`): in
+`Infrastructure/HealthChecks/DatabaseHealthCheck.cs`, move the `CreateConnection` call inside the `try` block of
+`CanConnectAsync` and change `catch (DbException exception)` to
+`catch (Exception exception) when (exception is not OperationCanceledException)`, then remove the now-unused
+`using System.Data.Common;`.
 
 ### v3.5.0 — 2026-12-16
 
