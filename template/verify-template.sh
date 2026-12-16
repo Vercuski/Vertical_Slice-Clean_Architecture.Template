@@ -33,13 +33,13 @@ cd "$WORK"
 
 # 1. leftover template directives
 if grep -rnE '^[[:space:]]*(//)?#(if|else|elseif|elif|endif)\b|<!--#(if|else|elseif|endif)|^[[:space:]]*//~' \
-     --include='*.cs' --include='*.csproj' --include='*.json' --include='*.slnx' --include='Dockerfile' --include='*.yml' --include='*.props' . ; then
+     --include='*.cs' --include='*.csproj' --include='*.json' --include='*.slnx' --include='Dockerfile' --include='*.yml' --include='*.props' --include='*.md' . ; then
   fail "template directives left in generated output"
 fi
 
 # 2. identity leaks: every spelling of the source name (project, namespace and repository forms) and the author
 # (Vercuski.BuildingBlocks package names are expected with --shared-packages, and the factory's workflows with --ci github.)
-if grep -rniE 'vertical[-_]slice[-_]clean[-_]architecture|vercuski' . | sed -E 's/Vercuski\.BuildingBlocks//g; s#Vercuski/SoftwareFactory##g' | grep -iE 'vertical[-_]slice[-_]clean[-_]architecture|vercuski' ; then
+if grep -rniE 'vertical[-_]slice[-_]clean[-_]architecture|vercuski' . | sed -E 's/Vercuski\.BuildingBlocks//g; s#Vercuski/SoftwareFactory##g; s/Vercuski\.Factory\.Mcp//g' | grep -iE 'vertical[-_]slice[-_]clean[-_]architecture|vercuski' ; then
   fail "template identity leaked into generated output"
 fi
 
@@ -187,6 +187,85 @@ if [ -f "$pipeline" ]; then
   summary="$summary; $pipeline_summary"
 elif [ -e deploy ]; then
   fail "deploy/ was generated without a pipeline"
+fi
+
+# 10. --agents: the agent files reference only files that were generated, the skills are well formed, the rule list
+#     matches whether the analyzers are on, and nothing points back at the factory repository or the template
+if [ -f AGENTS.md ]; then
+  agents_summary=$(python3 - "$NAME" <<'PY'
+import json, pathlib, re, sys
+name = sys.argv[1]
+root = pathlib.Path(".")
+errors = []
+files = [p for p in [root / "AGENTS.md", root / "CLAUDE.md"] if p.exists()] + sorted(root.glob(".claude/skills/*/SKILL.md"))
+
+# .mcp.json starts the factory's MCP server on this folder
+server = json.loads((root / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["factory"]
+args = server.get("args", [])
+if server.get("type") != "stdio" or "Vercuski.Factory.Mcp" not in args or args[args.index("--workspace") + 1:][:1] != ["."]:
+    errors.append(".mcp.json does not start Vercuski.Factory.Mcp with --workspace .")
+
+# every path the files name exists
+path = re.compile(r"`((?:" + re.escape(name) + r"\.|\.github/|deploy/|\.claude/)[^`\s]*|AGENTS\.md|CLAUDE\.md|\.mcp\.json|\.editorconfig|Directory\.(?:Build|Packages)\.props)`")
+for f in files:
+    for ref in sorted(set(path.findall(f.read_text(encoding="utf-8")))):
+        if "<" in ref or "*" in ref:
+            continue
+        # A folder (written with a trailing /) may be empty and so not generated; its project must be.
+        target = ref.split("/")[0] if ref.endswith("/") and ref.startswith(name + ".") else ref.rstrip("/")
+        if not (root / target).exists():
+            errors.append(f"{f} names {ref}, which was not generated")
+
+# skills: frontmatter, and CLAUDE.md names exactly the skills that exist
+skills = sorted(p.parent.name for p in root.glob(".claude/skills/*/SKILL.md"))
+for skill in skills:
+    text = (root / ".claude" / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+    m = re.match(r"---\nname: ([a-z0-9-]+)\ndescription: ([^\n]+)\n---\n", text.replace("\r\n", "\n"))
+    if not m:
+        errors.append(f"{skill}: SKILL.md does not start with name and description frontmatter")
+    elif m.group(1) != skill or not 40 <= len(m.group(2)) <= 1024:
+        errors.append(f"{skill}: frontmatter name '{m.group(1)}' or description length {len(m.group(2))} is wrong")
+if (root / "CLAUDE.md").exists():
+    named = sorted(set(re.findall(r"`((?:add|fix)-[a-z-]+)`", (root / "CLAUDE.md").read_text(encoding="utf-8"))))
+    if named != skills:
+        errors.append(f"CLAUDE.md names skills {named}, but .claude/skills has {skills}")
+    if "\n@AGENTS.md\n" not in (root / "CLAUDE.md").read_text(encoding="utf-8").replace("\r\n", "\n"):
+        errors.append("CLAUDE.md does not import @AGENTS.md")
+elif skills or (root / ".claude").exists():
+    errors.append(".claude/ was generated without CLAUDE.md")
+for f in files:
+    for skill in set(re.findall(r"`((?:add|fix)-[a-z]+(?:-[a-z]+)+)` skill", f.read_text(encoding="utf-8"))):
+        if (root / "CLAUDE.md").exists() and skill not in skills:
+            errors.append(f"{f} points at the {skill} skill, which was not generated")
+        if not (root / "CLAUDE.md").exists():
+            errors.append(f"{f} points at the {skill} skill, but this agent choice has no skills")
+
+# the VBB rules are listed exactly when the analyzers are on
+analyzers = (root / ".editorconfig").exists() and "vbb_layers" in (root / ".editorconfig").read_text(encoding="utf-8")
+ids = sorted(set(re.findall(r"\bVBB\d{4}\b", (root / "AGENTS.md").read_text(encoding="utf-8"))))
+if analyzers and len(ids) < 11:
+    errors.append(f"the analyzers are on, but AGENTS.md lists only {ids}")
+if not analyzers:
+    for f in files:
+        if re.search(r"\bVBB\d{4}\b|explain_rule|fix-analyzer-findings", f.read_text(encoding="utf-8")):
+            errors.append(f"{f} talks about VBB rules, but the analyzers are off")
+
+# no factory-repository paths, placeholders or template markers
+leak = re.compile(r"\.\./|src/Factory|agents/(vsca|onion)|docs/[a-z-]+\.md|Factory\.Cli|<Service>|<!--#|-->")
+for f in files + [root / ".mcp.json"]:
+    for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+        if leak.search(line):
+            errors.append(f"{f}:{n}: {line.strip()}")
+
+if errors:
+    print("\n".join(errors), file=sys.stderr)
+    sys.exit(1)
+print(f"agent files: AGENTS.md, {'CLAUDE.md, ' if (root / 'CLAUDE.md').exists() else ''}{len(skills)} skills, {len(ids)} rules")
+PY
+  ) || fail "agent files check failed"
+  summary="$summary; $agents_summary"
+elif [ -e .mcp.json ] || [ -e CLAUDE.md ] || [ -e .claude ]; then
+  fail "agent files were generated without AGENTS.md"
 fi
 
 echo "PASS [$CASE] $(echo "$sln_projects" | wc -l | tr -d ' ') projects; $summary"

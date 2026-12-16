@@ -66,6 +66,9 @@ MyCompany.MyProduct/
   you type. See [Source generators and analyzers](#source-generators-and-analyzers).
 - **CI/CD pipeline (optional).** `--ci github` adds a GitHub Actions pipeline and a Docker Compose deployment. See
   [CI/CD pipeline](#cicd-pipeline).
+- **Coding agent files (optional).** `--agents generic` adds an `AGENTS.md` for AI coding agents and an `.mcp.json`
+  for the Software Factory's MCP server; `--agents claude` adds Claude Code's `CLAUDE.md` and skills too. See
+  [Coding agent files](#coding-agent-files).
 
 ## Install
 
@@ -101,6 +104,7 @@ dotnet new vsca -n MyCompany.MyProduct --aspire                               # 
 dotnet new vsca -n MyCompany.MyProduct --shared-packages                      # with the Vercuski.BuildingBlocks.* packages
 dotnet new vsca -n MyCompany.MyProduct --source-generators                    # with compile-time registration and analyzers
 dotnet new vsca -n MyCompany.MyProduct --ci github                            # with a GitHub Actions pipeline and deployment
+dotnet new vsca -n MyCompany.MyProduct --agents claude                        # with AGENTS.md, CLAUDE.md and Claude Code skills
 dotnet new vsca --help                                                        # all options
 ```
 
@@ -162,6 +166,22 @@ GitHub Actions workflows:
 The generated solution still only needs nuget.org: the factory is only referenced by the workflow's `uses:` lines.
 See the factory's [delivery pipeline](https://github.com/Vercuski/SoftwareFactory/blob/main/docs/delivery-pipeline.md)
 for what each workflow does and how to set up a host.
+
+### Coding agent files
+
+`--agents` (`none` by default, which generates exactly what earlier versions did) adds instructions for AI coding
+agents, written for the options the solution was generated with:
+
+| Value | Adds |
+| --- | --- |
+| `generic` | `AGENTS.md`, which Codex, GitHub Copilot, Cursor, Claude Code and most other agents read: the build, test and run commands, the projects and their layers, where a new slice goes, naming, testing expectations and the definition of done; the VBB rule table with `--source-generators` and a deployment section with `--ci github`. And `.mcp.json`, which starts the Software Factory's MCP server on the solution folder. |
+| `claude` | The generic files, `CLAUDE.md` (which imports `AGENTS.md`) and Claude Code skills in `.claude/skills/`: `add-feature-slice`, `add-endpoint`, `add-ef-migration` (EF Core only) and `fix-analyzer-findings` (with `--source-generators` only). |
+
+`.mcp.json` runs `dotnet tool exec Vercuski.Factory.Mcp`, the factory's MCP server, which builds and tests the
+solution and explains the architecture rules for the agent; see the factory's
+[agent layer](https://github.com/Vercuski/SoftwareFactory/blob/main/docs/agent-layer.md). **That package is not on
+nuget.org yet:** until it is published, the agent cannot start the server and falls back to `dotnet build` and
+`dotnet test`, as `AGENTS.md` tells it to.
 
 ## Run the generated solution
 
@@ -274,7 +294,7 @@ Docker, and checks that the API becomes healthy and its telemetry reaches the da
 | Workflow | Runs on | What it does |
 |----------|---------|--------------|
 | **Build** (`build.yml`) | push / PR to `main`, `v*` tags | Builds and tests `source/`, builds the Docker image, and on `main` tags the next release (see below). |
-| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, each of those again with `--shared-packages`, eight combinations with `--source-generators`, five with `--ci github`, and `smoke-aspire.sh` for each engine. |
+| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, each of those again with `--shared-packages`, eight combinations with `--source-generators`, five with `--ci github`, five with `--agents`, and `smoke-aspire.sh` for each engine. |
 | **Documentation** (`docs.yml`) | push to `main` | Generates Markdown API docs with DocFX and publishes them to [RepoDocumentation](https://github.com/Vercuski/RepoDocumentation). |
 
 ### Versioning and releases
@@ -295,6 +315,25 @@ Docker builds have no git history, so pass the version in: `docker build source 
 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
+
+### Unreleased (minor)
+
+New opt-in `--agents` option. It is off by default (`--agents none`), so a solution generated without it is the
+same as with v3.4.0.
+
+- **`--agents` option** (`none`, `generic` or `claude`; *Coding agent files* in Visual Studio) adds `AGENTS.md` and
+  `.mcp.json`, and with `claude` also `CLAUDE.md` and four Claude Code skills. The content follows the other
+  options: EF Core or Dapper, the database, Aspire, the shared packages, the analyzers' rule table only with
+  `--source-generators`, and a deployment section only with `--ci github`.
+- **`verify-template.sh` check 10**: with `--agents`, every path the agent files name exists in the generated
+  solution, each skill has valid `name` and `description` frontmatter, `CLAUDE.md` names exactly the generated
+  skills, the VBB rules appear exactly when the analyzers are on, and nothing points at the factory repository;
+  template directives are also looked for in Markdown files. The `Template` workflow adds five `--agents`
+  combinations.
+- README: added *Coding agent files* and the `--agents` option.
+
+**Upgrading:** nothing to change. To add the agent files to an existing solution, generate a new one with the same
+options and `--agents claude`, and copy `AGENTS.md`, `CLAUDE.md`, `.mcp.json` and `.claude/` over.
 
 ### v3.4.0 — 2026-12-15
 
