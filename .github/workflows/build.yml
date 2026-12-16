@@ -33,9 +33,6 @@ permissions:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  # Testcontainers pulls Docker Hub images through Google's public mirror, avoiding Docker Hub's
-  # anonymous pull limit; see template.yml.
-  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
 
 jobs:
   build:
@@ -62,6 +59,17 @@ jobs:
 
       - name: Build
         run: dotnet build source/Vertical-Slice_Clean-Architecture.slnx --configuration Release --no-restore
+
+      # Docker Hub's anonymous pull limit (429 Too Many Requests) can fail a busy matrix. Point the
+      # daemon at Google's public Docker Hub mirror; Docker falls back to Docker Hub for anything the
+      # mirror lacks. Covers Testcontainers (ryuk, mysql, postgres) and Aspire's containers alike.
+      - name: Use mirror.gcr.io for Docker Hub pulls
+        run: |
+          config=/etc/docker/daemon.json
+          current=$(sudo cat "$config" 2>/dev/null || echo '{}')
+          jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' <<<"$current" | sudo tee "$config" >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
 
       - name: Test
         run: dotnet test source/Vertical-Slice_Clean-Architecture.slnx --configuration Release --no-build
