@@ -33,6 +33,11 @@ public class DatabaseHealthCheckTests
     private const string Unreachable = "Data Source=/no/such/directory/health.db;Mode=ReadOnly";
 
     /// <summary>
+    /// A connection string SQLite rejects when the connection is created, as a malformed string would be.
+    /// </summary>
+    private const string Rejected = "NotAnOption=1";
+
+    /// <summary>
     /// A connection string for which the test provider returns a connection that never opens.
     /// </summary>
     private const string Hangs = "hangs";
@@ -88,6 +93,29 @@ public class DatabaseHealthCheckTests
         {
             Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
             Assert.That(result.Description, Is.EqualTo(expectedDescription));
+        }
+    }
+
+    /// <summary>
+    /// A connection string the driver rejects (SQLite throws <see cref="ArgumentException"/> when the
+    /// connection is created) is reported as unreachable, like any other failure, so <c>/health</c>
+    /// answers 503 with its normal body rather than failing the request with a 500.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task CheckHealthAsync_Should_BeUnhealthy_WhenAConnectionStringIsRejected()
+    {
+        Assert.That(() => new SqliteConnection(Rejected), Throws.ArgumentException, "The test needs a string SQLite rejects.");
+
+        var result = await RunAsync(query: Rejected, command: Reachable);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
+            Assert.That(result.Description, Is.EqualTo("The query database is not reachable."));
+            Assert.That(result.Data["queryDatabase"], Is.EqualTo("Unreachable"));
+            Assert.That(result.Data["commandDatabase"], Is.EqualTo("Reachable"));
+            Assert.That(result.Exception, Is.Null);
         }
     }
 

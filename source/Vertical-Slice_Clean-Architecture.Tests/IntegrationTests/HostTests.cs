@@ -90,6 +90,33 @@ public class HostTests
         }
     }
 
+#if (!SharedPackages)
+    /// <summary>
+    /// A connection string the driver rejects makes <c>/health</c> 503 with its normal body, naming the
+    /// side as unreachable, rather than failing the request with a 500.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Health_Should_BeUnhealthy_WhenAConnectionStringIsRejected()
+    {
+        using var factory = new ApiFactory("NotAnOption=1");
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/health");
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var check = body.GetProperty("results").GetProperty("DatabaseHealthCheck");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.ServiceUnavailable));
+            Assert.That(body.GetProperty("status").GetString(), Is.EqualTo("Unhealthy"));
+            Assert.That(check.GetProperty("status").GetString(), Is.EqualTo("Unhealthy"));
+            Assert.That(check.GetProperty("data").GetProperty("commandDatabase").GetString(), Is.EqualTo("Unreachable"));
+            Assert.That(check.GetProperty("data").GetProperty("queryDatabase").GetString(), Is.EqualTo("Unreachable"));
+        }
+    }
+
+#endif
     /// <summary>
     /// Every response carries a correlation ID; without an incoming one, a GUID is generated.
     /// </summary>
