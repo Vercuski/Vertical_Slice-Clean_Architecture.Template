@@ -316,6 +316,13 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
+### Unreleased (patch)
+
+- **Database health check:** a connection string the driver rejects (malformed, or an unknown keyword) now
+  counts as unreachable, like any other failure except the timeout, so `/health` answers 503 with its normal body
+  instead of failing with a 500. A unit test and a host test cover it. With `--shared-packages` the check comes
+  from `Vercuski.BuildingBlocks.Data`, which gets the same fix in its next release.
+
 ### v3.5.0 — 2026-12-16
 
 New opt-in `--agents` option. It is off by default (`--agents none`), so a solution generated without it is the

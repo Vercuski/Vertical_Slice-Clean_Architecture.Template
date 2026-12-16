@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Data.Common;
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Options;
 using Vertical_Slice_Clean_Architecture.Infrastructure.Persistence.Providers;
 
@@ -28,7 +27,9 @@ namespace Vertical_Slice_Clean_Architecture.Infrastructure.HealthChecks;
 /// <para>
 /// Its data names the engine and the state of each side, for example
 /// <c>{ "engine": "PostgreSQL", "commandDatabase": "Reachable", "queryDatabase": "Unreachable" }</c>.
-/// Connection errors are logged, not returned, because they can reveal server names.
+/// Connection errors are logged, not returned, because they can reveal server names. A connection
+/// string the driver rejects is reported the same way, as unreachable, so <c>/health</c> still answers
+/// 503 with its normal body rather than failing the request.
 /// </para>
 /// </remarks>
 /// <param name="connectionStringOptions">The query and command connection strings.</param>
@@ -97,24 +98,27 @@ internal sealed class DatabaseHealthCheck(
 
     /// <summary>
     /// Opens a new connection, runs <c>SELECT 1</c> (valid on every supported engine), and disposes it.
-    /// A database error is logged as a warning.
+    /// Any failure other than cancellation, such as a database error or a connection string the driver
+    /// rejects, is logged as a warning.
     /// </summary>
     /// <param name="connectionString">The connection string of the database to probe.</param>
     /// <param name="side">"command" or "query"; used only in the log message.</param>
     /// <param name="cancellationToken">A token that cancels the attempt.</param>
-    /// <returns><see langword="true"/> if the query succeeded; <see langword="false"/> on a database error.</returns>
+    /// <returns><see langword="true"/> if the query succeeded; otherwise <see langword="false"/>.</returns>
+    /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     private async Task<bool> CanConnectAsync(string connectionString, string side, CancellationToken cancellationToken)
     {
-        await using var connection = databaseProvider.CreateConnection(connectionString);
         try
         {
+            // Inside the try: drivers parse the connection string when the connection is created.
+            await using var connection = databaseProvider.CreateConnection(connectionString);
             await connection.OpenAsync(cancellationToken);
             await using var probe = connection.CreateCommand();
             probe.CommandText = "SELECT 1";
             await probe.ExecuteScalarAsync(cancellationToken);
             return true;
         }
-        catch (DbException exception)
+        catch (Exception exception) when (exception is not OperationCanceledException)
         {
             logger.LogWarning(exception, "Health check could not reach the {Side} database.", side);
             return false;
