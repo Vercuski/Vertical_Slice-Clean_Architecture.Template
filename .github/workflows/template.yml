@@ -120,6 +120,16 @@ jobs:
             options: '--ci github --aspire --data-access Dapper --database MySql'
           - case: ci-gen-shared-aspire-efcore-sqlserver
             options: '--ci github --source-generators --shared-packages --aspire --data-access EfCore --database SqlServer'
+          - case: agents-generic-efcore-sqlserver
+            options: '--agents generic --data-access EfCore --database SqlServer'
+          - case: agents-claude-efcore-postgresql
+            options: '--agents claude --data-access EfCore --database PostgreSql'
+          - case: agents-claude-dapper-mysql
+            options: '--agents claude --data-access Dapper --database MySql'
+          - case: agents-claude-gen-dapper-sqlserver
+            options: '--agents claude --source-generators --data-access Dapper --database SqlServer'
+          - case: agents-claude-ci-gen-shared-aspire-efcore-sqlserver
+            options: '--agents claude --ci github --source-generators --shared-packages --aspire --data-access EfCore --database SqlServer'
     steps:
       - name: Checkout
         uses: actions/checkout@v7

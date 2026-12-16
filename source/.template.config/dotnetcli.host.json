@@ -24,6 +24,10 @@
     "ci": {
       "longName": "ci",
       "shortName": ""
+    },
+    "agents": {
+      "longName": "agents",
+      "shortName": ""
     }
   }
 }
