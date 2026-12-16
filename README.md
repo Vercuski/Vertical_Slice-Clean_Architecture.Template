@@ -316,7 +316,7 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### Unreleased (minor)
+### v3.5.0 — 2026-12-16
 
 New opt-in `--agents` option. It is off by default (`--agents none`), so a solution generated without it is the
 same as with v3.4.0.
