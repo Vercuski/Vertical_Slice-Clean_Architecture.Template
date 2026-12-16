@@ -12,6 +12,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  # Testcontainers pulls Docker Hub images (ryuk, mysql, postgres) through Google's public Docker Hub
+  # mirror, so a busy matrix doesn't hit Docker Hub's anonymous pull limit (429 Too Many Requests).
+  # Images from other registries (mcr.microsoft.com for SQL Server) are not affected.
+  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
+
 jobs:
   pack:
     runs-on: ubuntu-latest
