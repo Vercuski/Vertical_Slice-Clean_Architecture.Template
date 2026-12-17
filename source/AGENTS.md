@@ -198,3 +198,23 @@ structured form.
 Its `explain_rule` tool explains a VBB rule.
 <!--#endif -->
 If the server is not available, run `dotnet build` and `dotnet test`.
+
+## Spec-driven development (optional)
+
+To plan larger features with [GitHub Spec Kit](https://github.com/github/spec-kit), install the
+[`specify` CLI](https://github.github.io/spec-kit/installation.html) (Python 3.11+) and add the Software Factory's
+preset for this style:
+
+```
+<!--#if (agents == "claude") -->
+specify init --here --force --script py --integration claude
+<!--#else -->
+specify init --here --force --script py --integration <agent>    # copilot, codex, cursor-agent, claude, ... or none
+<!--#endif -->
+specify preset add --from https://github.com/Vercuski/SoftwareFactory/releases/download/v1.2.0/factory-vsca.zip
+```
+
+Then run `/speckit-constitution`: the preset's constitution adopts this file as the service's rules, so
+`AGENTS.md` stays the single source of truth. Spec Kit's scripts need a real `python3` with PyYAML on the PATH
+(`python3 -m pip install pyyaml`): the `/speckit-*` commands run them with `python3`. On Windows, `python3` is often
+the Microsoft Store alias, which fails with "Python was not found" (exit code 9009).
