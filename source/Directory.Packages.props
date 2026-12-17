@@ -51,7 +51,7 @@
   <!--#if (SharedPackages) -->
   <ItemGroup Label="Shared packages">
     <PackageVersion Include="Vercuski.BuildingBlocks.AspNetCore" Version="0.1.0" />
-    <PackageVersion Include="Vercuski.BuildingBlocks.Data" Version="0.1.0" />
+    <PackageVersion Include="Vercuski.BuildingBlocks.Data" Version="1.1.1" />
     <PackageVersion Include="Vercuski.BuildingBlocks.Domain" Version="0.1.0" />
     <!--#if (HasDapper && HasSqlServer) -->
     <PackageVersion Include="Vercuski.BuildingBlocks.Data.SqlServer" Version="0.1.0" />
