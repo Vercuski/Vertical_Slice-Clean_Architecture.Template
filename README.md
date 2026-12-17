@@ -183,6 +183,10 @@ solution and explains the architecture rules for the agent; see the factory's
 nuget.org yet:** until it is published, the agent cannot start the server and falls back to `dotnet build` and
 `dotnet test`, as `AGENTS.md` tells it to.
 
+`AGENTS.md` also ends with an optional *Spec-driven development* section: the commands that set up
+[GitHub Spec Kit](https://github.com/github/spec-kit) with the Software Factory's `factory-vsca` preset, whose
+constitution adopts `AGENTS.md` as the service's rules.
+
 ## Run the generated solution
 
 1. **Connection strings.** Set `ConnectionStrings:QueryDbConnection` and `ConnectionStrings:CommandDbConnection`
@@ -315,6 +319,23 @@ Docker builds have no git history, so pass the version in: `docker build source 
 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
+
+### v3.5.3 — 2026-12-17
+
+Agent files update. No template options changed, and a solution generated without `--agents` is the same as with
+v3.5.2.
+
+- **`AGENTS.md`: spec-driven development.** With `--agents generic` or `claude`, `AGENTS.md` ends with an optional
+  *Spec-driven development* section for planning larger features with [GitHub Spec Kit](https://github.com/github/spec-kit):
+  the `specify init` command (with `--integration claude` already filled in for `--agents claude`), the
+  `specify preset add` command for the Software Factory's `factory-vsca` preset (SoftwareFactory v1.2.0), and
+  `/speckit-constitution`, whose constitution adopts `AGENTS.md` as the service's rules so it stays the single
+  source of truth. It also notes that the `/speckit-*` commands need a real `python3` with PyYAML on the PATH, and
+  that the Windows Store `python3` alias fails with "Python was not found" (exit code 9009).
+- README: added the v3.5.3 release notes and the Spec Kit section to *Coding agent files*.
+
+**Upgrading a solution generated with `--agents`:** to pick up the section, generate a new solution with the same
+options and copy the *Spec-driven development* section of its `AGENTS.md` to the end of yours. Nothing else changes.
 
 ### v3.5.2 — 2026-12-16
 
