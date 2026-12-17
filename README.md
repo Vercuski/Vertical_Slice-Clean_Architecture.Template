@@ -316,12 +316,20 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### Unreleased (patch)
+### v3.5.2 — 2026-12-16
 
-- **Shared packages:** `--shared-packages` uses `Vercuski.BuildingBlocks.Data` 1.1.1. Its database health check
-  now counts a connection string the driver rejects as unreachable, so `/health` reports it with its normal body
-  (each side's engine and state) instead of the driver's error message, as without `--shared-packages`. The other
-  `Vercuski.BuildingBlocks.*` packages are unchanged.
+Shared packages update. No template options changed, and a solution generated without `--shared-packages` is the
+same as with v3.5.1.
+
+- **Shared packages:** `--shared-packages` uses `Vercuski.BuildingBlocks.Data` 1.1.1, which brings the v3.5.1
+  database health check fix to the packaged check: a connection string the driver rejects now counts as
+  unreachable, so `/health` answers 503 with its normal body (each side's engine and state) instead of the
+  driver's error message, the same as without `--shared-packages`. The other `Vercuski.BuildingBlocks.*` packages
+  are unchanged.
+- README: added the v3.5.2 release notes.
+
+**Upgrading a solution generated with `--shared-packages`:** in `Directory.Packages.props`, bump
+`Vercuski.BuildingBlocks.Data` to `1.1.1`. Nothing else changes.
 
 ### v3.5.1 — 2026-12-16
 
