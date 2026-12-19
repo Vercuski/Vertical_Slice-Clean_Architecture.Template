@@ -109,6 +109,13 @@
         }
       ]
     },
+    "codeql": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "displayName": "CodeQL",
+      "description": "Run the CodeQL scan in the generated pipeline (with --ci github). Private repositories need GitHub Advanced Security for it."
+    },
     "agents": {
       "type": "parameter",
       "datatype": "choice",

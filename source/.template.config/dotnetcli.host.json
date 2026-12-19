@@ -25,6 +25,10 @@
       "longName": "ci",
       "shortName": ""
     },
+    "codeql": {
+      "longName": "codeql",
+      "shortName": ""
+    },
     "agents": {
       "longName": "agents",
       "shortName": ""
