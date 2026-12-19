@@ -9,7 +9,7 @@
 #                    scanned (nothing is pushed or deployed)
 #endif
 #   push to main  -> the same, then the image is pushed to GitHub Container Registry and deployed to staging
-#   tag v1.2.5    -> the same, deployed to staging, then to production once a reviewer approves
+#   tag v1.2.3    -> the same, deployed to staging, then to production once a reviewer approves
 #
 # Before the first deployment, create the staging and production environments with their secrets, and set up the
 # Docker hosts: see deploy/README.md.

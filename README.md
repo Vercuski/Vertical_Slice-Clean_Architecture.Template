@@ -330,7 +330,7 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### v3.7.0 — unreleased
+### v3.6.2 — 2026-12-19
 
 The `--ci github` pipeline pins factory release `v1.2.5` instead of `v1.0.0`. Template options are unchanged, and a
 solution generated without `--ci github` is the same as with v3.6.1.
@@ -341,6 +341,10 @@ solution generated without `--ci github` is the same as with v3.6.1.
   "Feature not available for user-owned private repositories" after the image was pushed, which skipped the
   deployments. Public repositories and organizations on GitHub Enterprise Cloud still get both attestations.
 - **`deploy/README.md`** mentions it.
+- README: added the v3.6.2 release notes.
+
+**Upgrading a solution generated with `--ci github`:** in `.github/workflows/pipeline.yml`, change `@v1.0.0` to
+`@v1.2.5` on all four `uses:` lines, and update the version in the *FACTORY VERSION* comment.
 
 ### v3.6.1 — 2026-12-19
 
