@@ -10,7 +10,13 @@ release of it (see the comment at the top of the file).
 | Push to `main` | The same, then the image is pushed to GitHub Container Registry (`ghcr.io/<owner>/<repository>`, tagged `sha-<commit>` and `main`) with provenance and SBOM attestations, and deployed to **staging**. |
 | Tag `v1.2.3` | The same (the image is also tagged `1.2.3`), deployed to staging and then, once a reviewer approves, to **production**. |
 
-The image is built by `dotnet publish -t:PublishContainer`; the Dockerfile is for local builds only.
+The image is built by `dotnet publish -t:PublishContainer`; the Dockerfile is for local builds only. It is built on
+Microsoft's chiseled image (`mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra`, set by `container-family`
+in the pipeline): only what .NET needs, with ICU and time zone data, and no shell, package manager or system tools.
+That leaves the vulnerability scan much less to flag, and the image is about 140 MB smaller. Without a shell,
+`docker exec ... sh` does not work: read `docker logs`, or remove `container-family` from the pipeline to build on
+the full `aspnet:11.0` image again. The deployment's health check runs on the host, so it needs nothing inside the
+container.
 
 ## Before the first deployment
 
