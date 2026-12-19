@@ -325,9 +325,10 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### v3.6.0 — unreleased
+### v3.6.0 — 2026-12-18
 
-New `--codeql` option. It is `true` by default, so a solution generated without it is the same as with v3.5.3.
+New `--codeql` option. It is `true` by default, so a solution generated without it behaves the same as with v3.5.3;
+with `--ci github`, only comments in `pipeline.yml` and the wording of `deploy/README.md` differ.
 
 - **`--codeql false`** (with `--ci github`) generates a pipeline whose `ci` job passes `codeql: false` to the
   factory's CI workflow, so it does not run CodeQL. Use it for a private repository without GitHub Advanced
@@ -335,6 +336,11 @@ New `--codeql` option. It is `true` by default, so a solution generated without 
   the called workflow, including the skipped CodeQL job.
 - **`verify-template.sh` check 9** also checks that CodeQL is on by default and off with `--codeql false`. The
   `Template` workflow adds a `--ci github --codeql false` case.
+- README: added the `--codeql` option to *CI/CD pipeline* and the v3.6.0 release notes.
+
+**Upgrading a solution generated with `--ci github`:** nothing to change. To turn CodeQL off in an existing solution,
+set `codeql: false` under `with:` on the `ci` job in `.github/workflows/pipeline.yml`, and keep the job's
+`security-events: write` permission.
 
 ### v3.5.3 — 2026-12-17
 
