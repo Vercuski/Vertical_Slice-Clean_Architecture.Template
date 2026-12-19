@@ -52,6 +52,10 @@ jobs:
     uses: Vercuski/SoftwareFactory/.github/workflows/container.yml@v1.0.0
     with:
       project: Vertical-Slice_Clean-Architecture.Presentation.API/Vertical-Slice_Clean-Architecture.Presentation.API.csproj
+      # Microsoft's chiseled Ubuntu image: only what .NET needs, with no shell, package manager or system tools, so the
+      # vulnerability scan has far less to flag than on the full image. -extra keeps ICU and time zone data. To build
+      # on the full image (with a shell, for docker exec), remove this line.
+      container-family: resolute-chiseled-extra
     permissions:
       contents: read
       packages: write

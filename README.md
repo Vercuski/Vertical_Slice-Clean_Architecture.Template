@@ -160,6 +160,11 @@ GitHub Actions workflows:
   it to **staging**; a `v*` tag deploys to staging and then, once a reviewer approves, to **production**. Every
   `uses:` line pins the same factory release (`v1.0.0`), as the comment at the top of the file says.
 
+  The image is built on Microsoft's chiseled image (`aspnet:11.0-resolute-chiseled-extra`, the `container-family`
+  line in `pipeline.yml`): only what .NET needs, with ICU and time zone data, and no shell, package manager or
+  system tools, so the Trivy scan has far less to flag than on the full `aspnet:11.0` image and the image is about
+  140 MB smaller. `docker exec ... sh` does not work in it; remove the line to build on the full image.
+
   `--codeql false` leaves CodeQL out (it sets `codeql: false` on the `ci` job). CodeQL is free for public
   repositories, but a private repository needs GitHub Advanced Security, without which the scan fails. `--codeql`
   is `true` by default and only matters with `--ci github`.
@@ -325,9 +330,24 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### v3.6.0 — unreleased
+### v3.7.0 — unreleased
 
-New `--codeql` option. It is `true` by default, so a solution generated without it is the same as with v3.5.3.
+The `--ci github` pipeline builds the image on Microsoft's chiseled base image. Template options are unchanged, and
+a solution generated without `--ci github` is the same as with v3.6.0.
+
+- **`pipeline.yml`**: the `container` job passes `container-family: resolute-chiseled-extra`, so the image is built
+  on `mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra` instead of `aspnet:11.0`. The full image's
+  Ubuntu packages and tools (`passwd`, `login.defs`, `pebble`) made Trivy fail the build with HIGH findings that
+  have nothing to do with the app; the chiseled image has none of them. It keeps ICU and time zone data, and is
+  about 140 MB smaller. It has no shell, so `docker exec ... sh` does not work; remove the line to go back.
+- **`deploy/README.md`** explains the image and how to switch back.
+- **`verify-template.sh` check 9** checks the `container-family` line.
+- The Dockerfile, which is only for local builds, still uses the full image.
+
+### v3.6.0 — 2026-12-18
+
+New `--codeql` option. It is `true` by default, so a solution generated without it behaves the same as with v3.5.3;
+with `--ci github`, only comments in `pipeline.yml` and the wording of `deploy/README.md` differ.
 
 - **`--codeql false`** (with `--ci github`) generates a pipeline whose `ci` job passes `codeql: false` to the
   factory's CI workflow, so it does not run CodeQL. Use it for a private repository without GitHub Advanced
@@ -335,6 +355,11 @@ New `--codeql` option. It is `true` by default, so a solution generated without 
   the called workflow, including the skipped CodeQL job.
 - **`verify-template.sh` check 9** also checks that CodeQL is on by default and off with `--codeql false`. The
   `Template` workflow adds a `--ci github --codeql false` case.
+- README: added the `--codeql` option to *CI/CD pipeline* and the v3.6.0 release notes.
+
+**Upgrading a solution generated with `--ci github`:** nothing to change. To turn CodeQL off in an existing solution,
+set `codeql: false` under `with:` on the `ci` job in `.github/workflows/pipeline.yml`, and keep the job's
+`security-events: write` permission.
 
 ### v3.5.3 — 2026-12-17
 
