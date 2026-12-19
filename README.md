@@ -104,6 +104,7 @@ dotnet new vsca -n MyCompany.MyProduct --aspire                               # 
 dotnet new vsca -n MyCompany.MyProduct --shared-packages                      # with the Vercuski.BuildingBlocks.* packages
 dotnet new vsca -n MyCompany.MyProduct --source-generators                    # with compile-time registration and analyzers
 dotnet new vsca -n MyCompany.MyProduct --ci github                            # with a GitHub Actions pipeline and deployment
+dotnet new vsca -n MyCompany.MyProduct --ci github --codeql false             # the same, without the CodeQL scan
 dotnet new vsca -n MyCompany.MyProduct --agents claude                        # with AGENTS.md, CLAUDE.md and Claude Code skills
 dotnet new vsca --help                                                        # all options
 ```
@@ -158,6 +159,10 @@ GitHub Actions workflows:
   scan. A push to `main` also pushes the image to GitHub Container Registry with provenance attestations and deploys
   it to **staging**; a `v*` tag deploys to staging and then, once a reviewer approves, to **production**. Every
   `uses:` line pins the same factory release (`v1.0.0`), as the comment at the top of the file says.
+
+  `--codeql false` leaves CodeQL out (it sets `codeql: false` on the `ci` job). CodeQL is free for public
+  repositories, but a private repository needs GitHub Advanced Security, without which the scan fails. `--codeql`
+  is `true` by default and only matters with `--ci github`.
 - **`deploy/docker-compose.yml`**: the app on port 8080 with its database (SQL Server, PostgreSQL or MySQL, whichever was generated) in a Docker volume. The
   deployment copies it to a Docker host over SSH, waits for `/health`, and starts the previous version again if it
   does not become healthy.
@@ -298,7 +303,7 @@ Docker, and checks that the API becomes healthy and its telemetry reaches the da
 | Workflow | Runs on | What it does |
 |----------|---------|--------------|
 | **Build** (`build.yml`) | push / PR to `main`, `v*` tags | Builds and tests `source/`, builds the Docker image, and on `main` tags the next release (see below). |
-| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, each of those again with `--shared-packages`, eight combinations with `--source-generators`, five with `--ci github`, five with `--agents`, and `smoke-aspire.sh` for each engine. |
+| **Template** (`template.yml`) | push / PR to `main`, `v*` tags | Packs the template and runs `verify-template.sh` for the defaults and all six ORM/engine combinations, with and without Aspire, each of those again with `--shared-packages`, eight combinations with `--source-generators`, six with `--ci github` (one with `--codeql false`), five with `--agents`, and `smoke-aspire.sh` for each engine. |
 | **Documentation** (`docs.yml`) | push to `main` | Generates Markdown API docs with DocFX and publishes them to [RepoDocumentation](https://github.com/Vercuski/RepoDocumentation). |
 
 ### Versioning and releases
@@ -319,6 +324,17 @@ Docker builds have no git history, so pass the version in: `docker build source 
 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
+
+### v3.6.0 — unreleased
+
+New `--codeql` option. It is `true` by default, so a solution generated without it is the same as with v3.5.3.
+
+- **`--codeql false`** (with `--ci github`) generates a pipeline whose `ci` job passes `codeql: false` to the
+  factory's CI workflow, so it does not run CodeQL. Use it for a private repository without GitHub Advanced
+  Security. The `security-events: write` permission stays, because GitHub checks the permissions of every job in
+  the called workflow, including the skipped CodeQL job.
+- **`verify-template.sh` check 9** also checks that CodeQL is on by default and off with `--codeql false`. The
+  `Template` workflow adds a `--ci github --codeql false` case.
 
 ### v3.5.3 — 2026-12-17
 

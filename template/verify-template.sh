@@ -10,7 +10,7 @@
 #   7. all generated tests pass (when the solution contains a test project)
 #   8. with --source-generators, the analyzers report deliberate violations of each architecture rule
 #   9. with --ci github, the pipeline passes actionlint and pins one factory release, and the compose file is valid
-#      (needs actionlint and the docker CLI)
+#      (needs actionlint and the docker CLI); CodeQL is on, or off with --codeql false
 #
 # Usage: verify-template.sh <case-name> [dotnet new options...]
 #   e.g. verify-template.sh defaults
@@ -167,6 +167,16 @@ if [ -f "$pipeline" ]; then
   [ "$(echo "$refs" | sed 's/.*@//' | sort -u | wc -l | tr -d ' ')" = 1 ] \
     || fail "the pipeline does not pin a single factory release: $(echo $refs)"
   pipeline_summary="pipeline pins $(echo "$refs" | head -1 | sed 's/.*@//')"
+  # CodeQL: --codeql false passes codeql: false to the CI workflow; otherwise the input is left at its default (on).
+  # security-events: write stays either way, because GitHub checks the permissions of every called job.
+  grep -qE '^[[:space:]]*security-events:[[:space:]]*write' "$pipeline" || fail "the pipeline's ci job lost security-events: write"
+  if [[ " $* " == *" --codeql false "* ]]; then
+    grep -qE '^[[:space:]]+codeql:[[:space:]]*false' "$pipeline" || fail "--codeql false, but the pipeline does not set codeql: false"
+    pipeline_summary="$pipeline_summary, CodeQL off"
+  else
+    grep -qE '^[[:space:]]+codeql:' "$pipeline" && fail "the pipeline sets codeql, but --codeql false was not given"
+    pipeline_summary="$pipeline_summary, CodeQL on"
+  fi
   project=$(sed -nE 's/^[[:space:]]*project:[[:space:]]*//p' "$pipeline" | tr -d '\r')
   if [ -n "$project" ]; then
     [ -f "$project" ] || fail "the pipeline builds an image from $project, which was not generated"

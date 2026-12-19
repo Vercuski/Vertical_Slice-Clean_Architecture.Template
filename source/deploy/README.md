@@ -6,7 +6,7 @@ release of it (see the comment at the top of the file).
 
 | When | What runs |
 | --- | --- |
-| Pull request | Build with warnings as errors, architecture tests, all tests with a coverage report, NuGet vulnerability audit, CodeQL, and an image built from the API and scanned with Trivy. Nothing is pushed or deployed. |
+| Pull request | Build with warnings as errors, architecture tests, all tests with a coverage report, NuGet vulnerability audit, CodeQL (unless the service was created with `--codeql false`), and an image built from the API and scanned with Trivy. Nothing is pushed or deployed. |
 | Push to `main` | The same, then the image is pushed to GitHub Container Registry (`ghcr.io/<owner>/<repository>`, tagged `sha-<commit>` and `main`) with provenance and SBOM attestations, and deployed to **staging**. |
 | Tag `v1.2.3` | The same (the image is also tagged `1.2.3`), deployed to staging and then, once a reviewer approves, to **production**. |
 
@@ -30,7 +30,7 @@ The image is built by `dotnet publish -t:PublishContainer`; the Dockerfile is fo
 
    On `production`, add **required reviewers** and limit deployments to `v*` tags.
 3. **CodeQL** needs GitHub Advanced Security on a private repository. Without it, set `codeql: false` on the `ci`
-   job.
+   job; a service created with `--codeql false` already has it. Remove that line to turn CodeQL back on.
 
 ## What is deployed
 

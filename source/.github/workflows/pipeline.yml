@@ -1,8 +1,13 @@
 # Build, test, package and deploy this service with the Software Factory's reusable workflows
 # (https://github.com/Vercuski/SoftwareFactory/blob/main/docs/delivery-pipeline.md).
 #
+#if (codeql)
 #   pull request  -> build, architecture tests, tests with coverage, package audit, CodeQL, and an image built
 #                    and scanned (nothing is pushed or deployed)
+#else
+#   pull request  -> build, architecture tests, tests with coverage, package audit, and an image built and
+#                    scanned (nothing is pushed or deployed)
+#endif
 #   push to main  -> the same, then the image is pushed to GitHub Container Registry and deployed to staging
 #   tag v1.2.3    -> the same, deployed to staging, then to production once a reviewer approves
 #
@@ -29,8 +34,14 @@ concurrency:
 jobs:
   ci:
     uses: Vercuski/SoftwareFactory/.github/workflows/dotnet-ci.yml@v1.0.0
-    # with:
-    #   codeql: false   # CodeQL needs GitHub Advanced Security on a private repository
+#if (codeql)
+    # CodeQL needs GitHub Advanced Security on a private repository. Without it, add `with: codeql: false`.
+#else
+    with:
+      codeql: false   # turn it on when the repository has GitHub Advanced Security, or is public
+#endif
+    # security-events stays even without CodeQL: GitHub checks the permissions of every job in the called
+    # workflow, including the CodeQL job that codeql: false skips.
     permissions:
       contents: read
       actions: read
