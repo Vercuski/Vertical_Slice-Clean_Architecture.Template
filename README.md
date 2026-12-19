@@ -330,7 +330,7 @@ Docker builds have no git history, so pass the version in: `docker build source 
 Release notes for each tagged version, newest first. Every version is published to
 [NuGet](https://www.nuget.org/packages/Vercuski.Vertical_Slice-Clean_Architecture.Templates).
 
-### v3.7.0 — unreleased
+### v3.6.1 — 2026-12-19
 
 The `--ci github` pipeline builds the image on Microsoft's chiseled base image. Template options are unchanged, and
 a solution generated without `--ci github` is the same as with v3.6.0.
@@ -343,6 +343,11 @@ a solution generated without `--ci github` is the same as with v3.6.0.
 - **`deploy/README.md`** explains the image and how to switch back.
 - **`verify-template.sh` check 9** checks the `container-family` line.
 - The Dockerfile, which is only for local builds, still uses the full image.
+- README: added the chiseled image to *CI/CD pipeline* and the v3.6.1 release notes.
+
+**Upgrading a solution generated with `--ci github`:** nothing has to change. To build an existing solution's image on
+the chiseled base image, add `container-family: resolute-chiseled-extra` under `with:` on the `container` job in
+`.github/workflows/pipeline.yml`.
 
 ### v3.6.0 — 2026-12-18
 
