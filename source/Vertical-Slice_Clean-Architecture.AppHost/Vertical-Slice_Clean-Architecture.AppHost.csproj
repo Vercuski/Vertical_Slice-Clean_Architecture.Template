@@ -25,6 +25,8 @@
     <!--#if (HasMySql) -->
     <PackageReference Include="Aspire.Hosting.MySql" />
     <!--#endif -->
+    <!-- Patched version of an Aspire dependency: the 18.1.0 it asks for has a known vulnerability (GHSA-r5w3-c3gf-w53h). -->
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
 </Project>
