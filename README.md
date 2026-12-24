@@ -332,11 +332,14 @@ Release notes for each tagged version, newest first. Every version is published 
 
 ### v3.6.3 — 2026-12-24
 
-**Fix: solutions generated with `--aspire` build again.** Template options are unchanged, and a solution generated
-without `--aspire` is the same as with v3.6.2.
+**Fix: solutions generated with `--aspire` build again.** Template options are unchanged. Without `--aspire`,
+a generated solution is the same as with v3.6.2, except for one corrected example in the `--ci github` files.
 
 - **AppHost** references YamlDotNet 18.1.2. Aspire asks for 18.1.0, which NuGet now reports as vulnerable
   (GHSA-r5w3-c3gf-w53h). The audit warning failed the restore, because warnings are errors.
+- **`pipeline.yml` and `deploy/README.md`** (with `--ci github`) show `v1.2.3` as the example release tag again. v3.6.2
+  had changed it to `v1.2.5`, the factory's version, by mistake. Only a comment and the documentation change; the
+  pipeline still pins factory release `v1.2.5`.
 
 **Upgrading a solution generated with `--aspire`:** add `<PackageVersion Include="YamlDotNet" Version="18.1.2" />` to
 the Aspire group in `Directory.Packages.props`, and `<PackageReference Include="YamlDotNet" />` to the AppHost project.
